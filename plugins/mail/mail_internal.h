@@ -48,6 +48,11 @@ void mail_quote_cmd(const char *args);
  * thread view (session-wide) and re-render the viewed thread, if any. */
 void mail_chat_view(const char *args);
 
+/* :mail-headers [on|off|toggle] — every header of each message in the
+ * full view (from `hml show --format=raw`), not only the five the
+ * text format carries; turning it on leaves the chat view. */
+void mail_headers_view(const char *args);
+
 /* Open the next/previous thread in the current listing while viewing a
  * mail-message buffer. No-op (with status message) if not viewing one
  * or if already at the end/beginning. */

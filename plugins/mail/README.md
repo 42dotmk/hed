@@ -54,6 +54,7 @@ the current listing. `mailto:` URIs route to compose the same way.
 | `:mail-thread-refresh` | Re-render the thread being read (it may have grown) |
 | `:mail-quote [on\|off\|auto\|toggle]` | Whether a reply starts with the message quoted under it. `auto` (the default) follows the view: quoted in the full view, not in the chat view |
 | `:mail-chat [on\|off\|toggle]` | Switch the thread view between chat style (the default; see below) and the full headers; re-renders the viewed thread. Session-wide |
+| `:mail-headers [on\|off\|toggle]` | Show every header of each message in the full view (fetched with `hml show --format=raw`), not only From/To/Cc/Subject/Date; turning it on leaves the chat view. Session-wide |
 | `:mail-attach [n\|all]` | Open attachment(s) of the message under the cursor (whole thread with `all`, or when that message has none) — single auto-opens; many → fzf multi-pick (Tab to select, `<C-a>` for all). `n` is the 1-based number shown in the `Attachments:` line |
 | `:mail-attach save [n\|all] [dir]` | Save attachment(s) instead of opening. `dir` defaults to `~/Downloads`; created if missing |
 | `:mail-attach-add [path]` | Attach file(s) to the current compose buffer. With `path` (~ expanded) it is attached directly; without, an fzf multi-pick over project files (Tab to select) |
@@ -89,6 +90,7 @@ Tag tokens without a leading `+`/`-` get `+` prefixed, so
 | `A` | Save attachment(s) of the message under the cursor to `~/Downloads` (fzf multi-pick if many) |
 | `o` | Open the message's HTML body in the system browser |
 | `c` | Toggle between the chat view and the full headers |
+| `C` | Toggle showing every header of each message (Received, Message-ID, List-*, Content-Type…) — the full view, with the block from `hml show --format=raw` |
 | `i` / `a` | Reply here: a box under the conversation |
 | `<C-c><C-c>` | Send what is in the box |
 | `<C-c><C-k>` | Discard it |
@@ -163,7 +165,11 @@ Attachments:  [2] notes.pdf  [3] chart.png
 ```
 
 - Headers are normalized to the columns shown above; missing fields
-  are simply omitted.
+  are simply omitted. Those five are all `hml show --format=text`
+  carries; `:mail-headers on` (`C`) fetches each message's raw header
+  block (`--format=raw`) and puts every header there instead, one
+  line each, folded lines joined, in the message's own order
+  (`mail_render_all_headers`). Turning it on leaves the chat view.
 - The `Attachments:` line appears right below `Date:` only when the
   message has attachments. Each entry is `[<n>] <name>` where `n` is
   a 1-based number that is unique across the whole thread (MIME

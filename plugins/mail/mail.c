@@ -188,6 +188,8 @@ static void cmd_mail_attach_add(const char *args) {
 
 static void cmd_mail_chat(const char *args) { mail_chat_view(args); }
 
+static void cmd_mail_headers(const char *args) { mail_headers_view(args); }
+
 static void cmd_mail_quote(const char *args) { mail_quote_cmd(args); }
 
 static void cmd_mail_reply_inline(const char *args) {
@@ -276,6 +278,8 @@ static int mail_plugin_init(void) {
     cmd("mail-chat", cmd_mail_chat,
         "chat-style thread view: on|off|toggle (oldest first, quotes and "
         "signatures stripped)");
+    cmd("mail-headers", cmd_mail_headers,
+        "every header of each message in the full view: on|off|toggle");
 
     cmd_ft("mail", "mail-open", cmd_mail_open_entry,
            "open the thread under the cursor");
@@ -327,6 +331,8 @@ static int mail_plugin_init(void) {
              "save attachment(s) to ~/Downloads (fzf multi-pick if >1)");
     cmapn_ft("mail-message", "c", "mail-chat toggle",
              "toggle chat-style thread view");
+    cmapn_ft("mail-message", "C", "mail-headers toggle",
+             "toggle showing every header (full view)");
     /* Type where the conversation ends: i (or a) opens the reply box,
      * C-c C-c sends it, C-c C-k throws it away. Insert mode too — the
      * box lands you there. */

@@ -255,6 +255,61 @@ static void emit_msg(MailRender *r, MsgState *m, int is_first) {
     emit_body(r, m);
 }
 
+void mail_render_all_headers(MailRender *r, int i, char **hdr, int n) {
+    if (!r || i < 0 || i >= arrlen(r->msgs) || n <= 0)
+        return;
+    MailMsgSpan *span = &r->msgs[i];
+
+    /* The block the full view printed: from the first header line to
+     * the Attachments: line or the blank before the body. */
+    int end = span->hdr_row;
+    while (end < span->body_row && r->lines[end][0] &&
+           strncmp(r->lines[end], "Attachments:", 12) != 0)
+        end++;
+
+    /* One line per header, a folded continuation joined onto its
+     * header with one space, the block ending at the first blank. */
+    char **out = NULL;
+    for (int k = 0; k < n; k++) {
+        const char *l = hdr[k] ? hdr[k] : "";
+        if (!*l || *l == '\r')
+            break;
+        if ((*l == ' ' || *l == '\t') && arrlen(out)) {
+            while (*l == ' ' || *l == '\t')
+                l++;
+            char *prev = out[arrlen(out) - 1];
+            size_t pn = strlen(prev), ln = strlen(l);
+            char *joined = malloc(pn + 1 + ln + 1);
+            memcpy(joined, prev, pn);
+            joined[pn] = ' ';
+            memcpy(joined + pn + 1, l, ln + 1);
+            free(prev);
+            out[arrlen(out) - 1] = joined;
+            continue;
+        }
+        arrput(out, strdup(l));
+    }
+    if (!arrlen(out))
+        return;
+
+    int oldn = end - span->hdr_row, newn = (int)arrlen(out);
+    for (int k = span->hdr_row; k < end; k++)
+        free(r->lines[k]);
+    arrdeln(r->lines, span->hdr_row, oldn);
+    arrinsn(r->lines, span->hdr_row, newn);
+    for (int k = 0; k < newn; k++)
+        r->lines[span->hdr_row + k] = out[k];
+    arrfree(out);
+
+    int delta = newn - oldn;
+    span->body_row += delta;
+    for (int j = i + 1; j < arrlen(r->msgs); j++) {
+        r->msgs[j].row += delta;
+        r->msgs[j].hdr_row += delta;
+        r->msgs[j].body_row += delta;
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* Chat view                                                           */
 /* ------------------------------------------------------------------ */

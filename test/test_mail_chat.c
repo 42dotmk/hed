@@ -329,6 +329,35 @@ void test_quoted_show_output_stays_one_message(void) {
     free_raw(raw);
 }
 
+void test_all_headers_replace_block_and_shift_rows(void) {
+    char **raw = NULL;
+    push_msg(&raw, "a@x", "alice@example.com", "D1", "S", "one");
+    push_msg(&raw, "b@x", "bob@example.com", "D2", "Re: S", "two");
+    render(raw, 0, NULL);
+    int body1 = R.msgs[1].body_row;
+    /* the raw message of the newest (first shown): three headers, one
+     * folded, then the blank and a body that must not be taken */
+    char *hdr[] = {"Received: from a",  "\tby b", "From: bob@example.com",
+                   "Message-ID: <b@x>", "",       "Subject: not a header"};
+    mail_render_all_headers(&R, 0, hdr, 6);
+    ASSERT_EQ_STR("Received: from a by b", R.lines[0]);
+    ASSERT_EQ_STR("From: bob@example.com", R.lines[1]);
+    ASSERT_EQ_STR("Message-ID: <b@x>", R.lines[2]);
+    ASSERT_EQ_STR("", R.lines[3]);
+    ASSERT_EQ_INT(4, R.msgs[0].body_row);
+    ASSERT_EQ_STR("two", R.lines[R.msgs[0].body_row]);
+    /* four lines (From, To, Subject, Date) became three: the message
+     * below moved up one row, its own headers untouched */
+    ASSERT_EQ_INT(body1 - 1, R.msgs[1].body_row);
+    ASSERT_EQ_STR("one", R.lines[R.msgs[1].body_row]);
+    ASSERT_EQ_STR("From:    alice@example.com", R.lines[R.msgs[1].hdr_row]);
+    /* nothing usable: the block stays */
+    char *none[] = {"", "x"};
+    mail_render_all_headers(&R, 1, none, 2);
+    ASSERT_EQ_STR("From:    alice@example.com", R.lines[R.msgs[1].hdr_row]);
+    free_raw(raw);
+}
+
 int main(void) {
     setenv("TZ", "UTC", 1);
     tzset();
@@ -346,6 +375,7 @@ int main(void) {
     RUN_TEST(test_quote_only_message_gets_placeholder);
     RUN_TEST(test_attachments_line_kept_in_chat);
     RUN_TEST(test_quoted_show_output_stays_one_message);
+    RUN_TEST(test_all_headers_replace_block_and_shift_rows);
     int rc = UNITY_END();
     mail_render_free(&R);
     return rc;

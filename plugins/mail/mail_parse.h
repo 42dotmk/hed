@@ -84,4 +84,13 @@ void mail_render_free(MailRender *r);
 void mail_render_show_text(MailRender *r, char **raw, int raw_count, int chat,
                            const char *self);
 
+/* Replace message i's header block in the full view with every header
+ * of the message: `hdr` is the raw message as `hml show --format=raw`
+ * prints it (lines; the block ends at the first blank line), one
+ * "Name: value" line each in the message's own order, folded
+ * continuations joined. The rows of the body and of the messages
+ * below move along. The chat view has no header block: nothing to do
+ * there. */
+void mail_render_all_headers(MailRender *r, int i, char **hdr, int n);
+
 #endif

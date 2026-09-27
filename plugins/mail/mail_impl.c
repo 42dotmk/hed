@@ -9,6 +9,7 @@
 #include "open/open.h"
 #include "select_loop.h"
 #include "utils/term_cmd.h"
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +49,7 @@ static size_t view_html_len = 0;
  * both still match. */
 static char rendered_tid[256] = "";
 static int rendered_chat = 0;
+static int rendered_headers = 0;
 
 /* Chat view on/off for thread buffers (session-wide; see
  * mail_set_chat / :mail-chat). On by default: a thread reads as the
@@ -55,6 +57,29 @@ static int rendered_chat = 0;
 static int chat_view = 1;
 
 void mail_set_chat(int on) { chat_view = on ? 1 : 0; }
+
+/* Every header of each message (:mail-headers, C) — in the full
+ * view; the chat view has no header block, so it is not in effect
+ * there. */
+static int all_headers = 0;
+static int headers_shown(void) { return all_headers && !chat_view; }
+
+/* The full header block of one message, as `hml show --format=raw`
+ * prints it, onto the rendered thread in place of the five lines the
+ * text format carries. */
+static void expand_headers(MailRender *mr, int i) {
+    char idq[300];
+    snprintf(idq, sizeof(idq), "id:%s", mr->msgs[i].msg_id);
+    char qq[400];
+    shell_escape_single(idq, qq, sizeof(qq));
+    char cmd[600];
+    snprintf(cmd, sizeof(cmd), "hml show --format=raw -- %s 2>/dev/null", qq);
+    char **lines = NULL;
+    int count = 0;
+    term_cmd_capture(cmd, &lines, &count);
+    mail_render_all_headers(mr, i, lines, count);
+    term_cmd_free(lines, count);
+}
 
 /* Whether a reply starts with the message quoted under it. -1 (the
  * default) follows the view: the full view is mail, where quoting is
@@ -657,6 +682,21 @@ static int parse_msg_spans(const char *raw, int len, MailSpan *sp, int max) {
             return n;
         }
     }
+    /* With every header shown, any "Name: value" shape is one
+     * (Received, X-Mailer, Content-Type...); a body line of that
+     * shape is painted too then, the price of no row context here. */
+    if (headers_shown() && isalpha((unsigned char)raw[0])) {
+        int k = 0;
+        while (k < len && (isalnum((unsigned char)raw[k]) || raw[k] == '-'))
+            k++;
+        if (k > 0 && k + 1 < len && raw[k] == ':' && raw[k + 1] == ' ') {
+            if (n + 1 < max) {
+                sp[n++] = (MailSpan){0, k + 1, MC_MSG_HDR_KEY};
+                sp[n++] = (MailSpan){k + 1, len, MC_MSG_HDR_VAL};
+            }
+            return n;
+        }
+    }
 
     return 0; /* body text: no highlight (fall back to plain) */
 }
@@ -837,6 +877,10 @@ static void render_thread(Buffer *tbuf, const char *tid, const char *title) {
     mail_render_init(&mr);
     mail_render_show_text(&mr, lines, count, chat_view, mail_get_from());
     term_cmd_free(lines, count);
+    if (headers_shown())
+        for (int i = 0; i < arrlen(mr.msgs); i++)
+            if (mr.msgs[i].msg_id[0])
+                expand_headers(&mr, i);
 
     buf_special_clear(tbuf);
     buf_special_add_lines(tbuf, mr.lines, (int)arrlen(mr.lines));
@@ -870,6 +914,7 @@ static void render_thread(Buffer *tbuf, const char *tid, const char *title) {
 
     snprintf(rendered_tid, sizeof(rendered_tid), "%s", tid);
     rendered_chat = chat_view;
+    rendered_headers = headers_shown();
 
     /* Colour the prose underneath our own spans (below, priority 0 vs
      * MAIL_PRIO): what a mail body mostly is — paragraphs, lists,
@@ -909,7 +954,8 @@ static void open_thread_tid(const char *tid, const char *title) {
     if (existing >= 0) {
         buf_switch(existing);
         Buffer *tbuf = &E.buffers[existing];
-        if (strcmp(rendered_tid, tid) != 0 || rendered_chat != chat_view) {
+        if (strcmp(rendered_tid, tid) != 0 || rendered_chat != chat_view ||
+            rendered_headers != headers_shown()) {
             render_thread(tbuf, tid, title);
             thread_cursor_home(tbuf);
         }
@@ -976,6 +1022,30 @@ void mail_chat_view(const char *args) {
         }
     }
     ed_set_status_message("mail: %s view", chat_view ? "chat" : "full");
+}
+
+void mail_headers_view(const char *args) {
+    int on = args_tristate(args, all_headers);
+    if (on < 0) {
+        ed_set_status_message("usage: mail-headers [on|off|toggle]");
+        return;
+    }
+    all_headers = on;
+    if (on) /* the headers live in the full view */
+        chat_view = 0;
+
+    Buffer *buf = buf_cur();
+    if (buf && buf->filetype && strcmp(buf->filetype, "mail-message") == 0 &&
+        buf->filename && strncmp(buf->filename, "mail://", 7) == 0) {
+        const char *tid = buf->filename + 7;
+        if (rendered_headers != headers_shown() || rendered_chat != chat_view ||
+            strcmp(rendered_tid, tid) != 0) {
+            render_thread(buf, tid, NULL);
+            thread_cursor_home(buf);
+        }
+    }
+    ed_set_status_message("mail: %s", on ? "full view, every header"
+                                         : "full view, the usual headers");
 }
 
 static void open_thread_row(int row) {
