@@ -159,8 +159,26 @@ static void agents_open(void) {
         buf_switch(idx);
     else
         buf_special_show(idx);
-    ed_set_status_message("hai: <CR> conversation · f sessions · d directory "
-                          "· s say · c compose · T terminal");
+    ed_set_status_message("hai: <CR> conversation · f sessions · D directory "
+                          "· s say · c compose · T terminal · o new · dd stop");
+}
+
+/* Put the cursor on the row of agent `addr`, when the view has one. */
+static void agents_goto(const char *addr) {
+    Buffer *buf = buf_cur();
+    Window *win = window_cur();
+    size_t n = strlen(addr);
+    if (!buf || !win)
+        return;
+    for (int i = 0; i < buf->num_rows; i++) {
+        const char *hit = strstr(buf->rows[i].chars.data, addr);
+        if (hit && (hit == buf->rows[i].chars.data || hit[-1] == ' ') &&
+            (hit[n] == ' ' || hit[n] == '\0')) {
+            win->cursor.y = i;
+            win->cursor.x = 0;
+            return;
+        }
+    }
 }
 
 /* The agent named on the row under the cursor ("" when none). `rest`
@@ -849,6 +867,140 @@ static void cmd_hai_terminal(const char *args) {
     ed_set_status_message("hai: terminal on %s@%s", name, agent_domain());
 }
 
+/* `hai -s NAME ARGS…`: its first reply line into out. 0 when the agent
+ * answered without an error. */
+static int agent_ask(const char *name, const char *args, char *out,
+                     size_t cap) {
+    char cmd[HAI_PATH + 400];
+    snprintf(cmd, sizeof(cmd), "hai -s %s %s 2>&1", name, args);
+    char **lines = NULL;
+    int count = 0;
+    int ok = term_cmd_capture(cmd, &lines, &count);
+    const char *l = ok && count > 0 && lines[0] ? lines[0] : "";
+    if (strncmp(l, "err ", 4) == 0) { /* "err error: why" reads as "why" */
+        l += strncmp(l + 4, "error: ", 7) == 0 ? 11 : 4;
+        ok = 0;
+    }
+    snprintf(out, cap, "%s", l);
+    term_cmd_free(lines, count);
+    return ok && out[0] && strncmp(out, "hai:", 4) != 0 ? 0 : -1;
+}
+
+/* o in the agents view: a new agent under the one on the cursor. The
+ * parent forks it (`spawn DIR` on the parent's socket), so it is that
+ * agent's child — `parent.dir@hai`, dying with it — working in DIR and
+ * named after it. A DIR that parent already has an agent in gives that
+ * one back. */
+static void spawn_cb(const char *answer, void *ud) {
+    char *parent = ud;
+    if (answer && *answer) {
+        char dir[HAI_PATH], reply[300];
+        str_expand_tilde(answer, dir, sizeof(dir));
+        StrBuf args = strbuf_new();
+        strbuf_append(&args, "spawn ", 6);
+        strbuf_append_shell_quoted(&args, dir);
+        char *a = strbuf_to_cstr(&args);
+        strbuf_free(&args);
+        if (agent_ask(parent, a, reply, sizeof(reply)) == 0 &&
+            strncmp(reply, "ok ", 3) == 0) {
+            /* the root's children are NAME@, everyone else's PARENT.NAME@ */
+            char root[128], domain[64], addr[300];
+            addr_split(agentaddr, root, sizeof(root), domain, sizeof(domain));
+            if (strcmp(parent, root) == 0)
+                snprintf(addr, sizeof(addr), "%.100s@%.63s", reply + 3, domain);
+            else
+                snprintf(addr, sizeof(addr), "%.100s.%.100s@%.63s", parent,
+                         reply + 3, domain);
+            agents_open();
+            agents_goto(addr);
+            ed_set_status_message("hai: %s started under %s@%s", addr, parent,
+                                  domain);
+        } else {
+            ed_set_status_message("hai: spawn under %s: %s", parent,
+                                  reply[0] ? reply : "no answer");
+        }
+        free(a);
+    }
+    free(parent);
+}
+
+static void cmd_hai_spawn(const char *args) {
+    char name[128];
+    const char *rest = NULL;
+    if (!agent_row(name, sizeof(name), &rest)) {
+        ed_set_status_message("hai: no agent on this line");
+        return;
+    }
+    if (args && *args) {
+        spawn_cb(args, strdup(name));
+        return;
+    }
+    char dir[HAI_PATH];
+    agent_dir(rest, dir, sizeof(dir));
+    if (!dir[0])
+        fs_getcwd(dir, sizeof(dir));
+    char label[200];
+    snprintf(label, sizeof(label), "new agent under %s@%s, in: ", name,
+             agent_domain());
+    ask(label, dir, spawn_cb, strdup(name));
+}
+
+/* dd in the agents view: stop the agent on the cursor (`quit` on its
+ * socket). Its sessions stay on disk, and its children go with it. A
+ * standing agent (service) is brought back by its parent. The tree's
+ * root (main) holds every other agent, so not from here. */
+static void quit_cb(const char *answer, void *ud) {
+    char *name = ud;
+    if (answer && (*answer == 'y' || *answer == 'Y')) {
+        char reply[300];
+        if (agent_ask(name, "quit", reply, sizeof(reply)) == 0) {
+            agents_open();
+            ed_set_status_message("hai: %s@%s stopped", name, agent_domain());
+        } else {
+            ed_set_status_message("hai: quit %s: %s", name,
+                                  reply[0] ? reply : "no answer");
+        }
+    }
+    free(name);
+}
+
+static void cmd_hai_quit(const char *args) {
+    (void)args;
+    char name[128];
+    const char *rest = NULL;
+    if (!agent_row(name, sizeof(name), &rest)) {
+        ed_set_status_message("hai: no agent on this line");
+        return;
+    }
+    if (window_cur()->cursor.y == 0 || strcmp(name, "main") == 0) {
+        ed_set_status_message("hai: %s@%s is the root of the tree — "
+                              "`hai quit` stops it",
+                              name, agent_domain());
+        return;
+    }
+    char label[300];
+    snprintf(label, sizeof(label), "stop %s@%s%s? (y/N) ", name, agent_domain(),
+             rest && strstr(rest, "(service)")
+                 ? " (a service: its parent restarts it)"
+                 : "");
+    ask(label, NULL, quit_cb, strdup(name));
+}
+
+/* d in the agents view, vim's operator on this buffer: dd stops the
+ * agent. `d` has to be the binding — vim's global d fires on the
+ * first key and reads the rest itself, so a "dd" sequence is never
+ * reached. */
+static void cmd_hai_delete(const char *args) {
+    (void)args;
+    ed_set_status_message("d");
+    ed_render_frame();
+    int key = ed_read_key();
+    if (key == 'd')
+        cmd_hai_quit(NULL);
+    else
+        ed_set_status_message("");
+}
+
 /* ------------------------------------------------------------------ */
 /* Highlighting                                                        */
 /* ------------------------------------------------------------------ */
@@ -1022,11 +1174,17 @@ static int hai_init(void) {
            "open this agent's conversation in mail");
     cmd_ft("hai-agents", "hai-terminal", cmd_hai_terminal,
            "a terminal on this agent");
+    cmd_ft("hai-agents", "hai-spawn", cmd_hai_spawn,
+           "a new agent under this one, in [dir] (else a prompt)");
+    cmd_ft("hai-agents", "hai-quit", cmd_hai_quit, "stop this agent");
+    cmd_ft("hai-agents", "hai-delete", cmd_hai_delete, "dd: stop this agent");
 
     cmapn_ft("hai-agents", "<CR>", "hai-open", "open the conversation in mail");
     cmapn_ft("hai-agents", "f", "hai-sessions", "this agent's sessions");
-    cmapn_ft("hai-agents", "d", "hai-dir",
+    cmapn_ft("hai-agents", "D", "hai-dir",
              "sessions working in this directory");
+    cmapn_ft("hai-agents", "o", "hai-spawn", "new agent under this one");
+    cmapn_ft("hai-agents", "d", "hai-delete", "dd: stop this agent");
     cmapn_ft("hai-agents", "s", "hai-say", "say a line to this agent");
     cmapn_ft("hai-agents", "c", "hai-compose", "compose to this agent");
     cmapn_ft("hai-agents", "T", "hai-terminal", "terminal on this agent");

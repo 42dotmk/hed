@@ -41,6 +41,8 @@ leave it out, and `hml recv` removes it.
 | `:hai-send [text]` | Mail the visual selection / `text` / the paragraph under the cursor to an agent, into its live conversation |
 | `:hai-send-new [text]` | The same, as a new session |
 | `:hai-say [text]` | Say one line (prompts when given none) |
+| `:hai-spawn [dir]` | In the agents view: a new agent under the one on the cursor, working in `dir` (prompts when given none) |
+| `:hai-quit` | In the agents view: stop the agent on the cursor |
 | `:hai-compose` | The mail plugin's compose buffer, addressed to the agent (`C-c C-c` sends) |
 
 Leader keys: `<space>aa` agents, `<space>am` sessions in the mail
@@ -65,7 +67,9 @@ task is dim.
 |---|---|
 | `<CR>` | This agent's live session, in the mail conversation view |
 | `f` | Its sessions in the mail list |
-| `d` | The sessions of every agent working in its directory |
+| `D` | The sessions of every agent working in its directory |
+| `o` | A new agent under this one: prompts for its directory (the parent's by default). The parent forks it (`hai -s PARENT spawn DIR`), so it is `parent.dir@hai`, named after the directory and dying with its parent; a directory that parent already has an agent in gives that one back |
+| `dd` | Stop this agent (`hai -s NAME quit`, after a y/N). Its sessions stay on disk, its children go with it; a service is brought back by its parent. Not the tree's root |
 | `s` | Say a line to it |
 | `c` | Compose a message to it |
 | `T` | A terminal on it (`$HAI_TERMINAL -e hai -s NAME`, hterm by default) |
