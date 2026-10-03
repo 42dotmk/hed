@@ -136,8 +136,7 @@ static int render_cols_ss(const StrBuf *r);
  * phase 1 expects ASCII suffixes; multi-byte UTF-8 may be cut at a
  * codepoint boundary, which is acceptable since the visible result
  * is bounded by the screen and the next frame paints over it. */
-static void emit_eol_vtext(Abuf *ab, const Buffer *buf, int filerow,
-                           int avail) {
+static void emit_eol_vtext(Abuf *ab, const Buffer *buf, int filerow, int avail) {
     if (avail <= 0)
         return;
     const VtMark *marks[8];
@@ -182,8 +181,7 @@ void window_scroll(Window *win) {
     Buffer *buf = NULL;
     if (!win)
         return;
-    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
     if (!buf || !win)
         return;
@@ -245,8 +243,7 @@ void window_scroll(Window *win) {
      * plus its block_below count. */
     int total_visual = 0;
     for (int y = 0; y < buf->num_rows; y++) {
-        total_visual += row_visual_height(&buf->rows[y], content_cols, 1) +
-                        vtext_block_below_count(buf, y);
+        total_visual += row_visual_height(&buf->rows[y], content_cols, 1) + vtext_block_below_count(buf, y);
     }
 
     int max_off = total_visual - win->height;
@@ -277,8 +274,7 @@ static int window_gutter_width(const Window *win, int view_rows) {
         return 0;
     /* Auto line-number mode: use current window's buffer for width calc */
     Buffer *buf = NULL;
-    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
     int maxline = 1;
     if (buf && buf->num_rows > 0) {
@@ -301,13 +297,11 @@ static int window_gutter_width(const Window *win, int view_rows) {
     return w;
 }
 
-int window_screen_to_buffer(const Window *win, int srow, int scol, int *out_y,
-                            int *out_x) {
+int window_screen_to_buffer(const Window *win, int srow, int scol, int *out_y, int *out_x) {
     if (!win || !out_y || !out_x)
         return 0;
     Buffer *buf = NULL;
-    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
     if (!buf || buf->num_rows == 0)
         return 0;
@@ -368,12 +362,10 @@ int window_screen_to_buffer(const Window *win, int srow, int scol, int *out_y,
     return 1;
 }
 
-void win_text_screen_pos(const Window *win, int y, int cx, int *out_x,
-                         int *out_y) {
+void win_text_screen_pos(const Window *win, int y, int cx, int *out_x, int *out_y) {
     int sx = 1, sy = 1;
     Buffer *buf = NULL;
-    if (win && arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (win && arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
     if (win) {
         sy = win->top;
@@ -397,9 +389,7 @@ void win_text_screen_pos(const Window *win, int y, int cx, int *out_x,
         for (int r = 0; r < y; r++) {
             if (fold_is_line_hidden(&buf->folds, r))
                 continue;
-            visual +=
-                row_visual_height(&buf->rows[r], content_cols, win->wrap) +
-                vtext_block_below_count(buf, r);
+            visual += row_visual_height(&buf->rows[r], content_cols, win->wrap) + vtext_block_below_count(buf, r);
         }
         int sub = 0;
         if (win->wrap) {
@@ -414,8 +404,7 @@ void win_text_screen_pos(const Window *win, int y, int cx, int *out_x,
         if (vy >= win->height)
             vy = win->height - 1;
         sy = win->top + vy;
-        sx = win->wrap ? (rx % content_cols) + win->left + margin
-                       : (rx - win->col_offset) + win->left + margin;
+        sx = win->wrap ? (rx % content_cols) + win->left + margin : (rx - win->col_offset) + win->left + margin;
     }
     if (out_x)
         *out_x = sx;
@@ -424,27 +413,21 @@ void win_text_screen_pos(const Window *win, int y, int cx, int *out_x,
 }
 
 void win_cursor_screen_pos(const Window *win, int *out_x, int *out_y) {
-    win_text_screen_pos(win, win ? win->cursor.y : 0, win ? win->cursor.x : 0,
-                        out_x, out_y);
+    win_text_screen_pos(win, win ? win->cursor.y : 0, win ? win->cursor.x : 0, out_x, out_y);
 }
 
 /* UTF-8 helpers for render slicing: use wcwidth() for proper wide char support
  */
-static int render_cols_ss(const StrBuf *r) {
-    return utf8_display_width(r->data, r->len);
-}
-static void render_slice_ss(const StrBuf *r, int start_col, int want_cols,
-                            int *out_start, int *out_len) {
-    utf8_slice_by_columns(r->data, r->len, start_col, want_cols, out_start,
-                          out_len);
+static int render_cols_ss(const StrBuf *r) { return utf8_display_width(r->data, r->len); }
+static void render_slice_ss(const StrBuf *r, int start_col, int want_cols, int *out_start, int *out_len) {
+    utf8_slice_by_columns(r->data, r->len, start_col, want_cols, out_start, out_len);
 }
 
 /* Emit render columns [col_offset, col_offset+max_cols) of `buf` row `row`
  * to `ab`, applying any AttrSpans attached to `buf`. Spans are looked up
  * in chars-space byte coordinates; tab expansion (chars '\t' → multiple
  * render spaces) is handled by walking chars and render side-by-side. */
-static void render_emit_slice_with_spans(Abuf *ab, const Buffer *buf, int row,
-                                         int col_offset, int max_cols) {
+static void render_emit_slice_with_spans(Abuf *ab, const Buffer *buf, int row, int col_offset, int max_cols) {
     if (!buf || row < 0 || row >= buf->num_rows)
         return;
     const Row *r = &buf->rows[row];
@@ -515,21 +498,17 @@ static void render_emit_slice_with_spans(Abuf *ab, const Buffer *buf, int row,
 
 /* Compute selection span (render columns, exclusive end) for a row. Returns 1
  * if selection applies. */
-static int visual_row_span(const Buffer *buf, const Window *win, int cur_rx,
-                           int row, int *start_rx, int *end_rx) {
+static int visual_row_span(const Buffer *buf, const Window *win, int cur_rx, int row, int *start_rx, int *end_rx) {
     if (!buf || !win || win->sel.type == SEL_NONE)
         return 0;
-    if (!(E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_BLOCK ||
-          E.mode == MODE_VISUAL_LINE))
+    if (!(E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_BLOCK || E.mode == MODE_VISUAL_LINE))
         return 0;
     if (!BOUNDS_CHECK(row, buf->num_rows))
         return 0;
 
     if (E.mode == MODE_VISUAL_LINE || win->sel.type == SEL_VISUAL_LINE) {
-        int sy = win->sel.anchor_y < win->cursor.y ? win->sel.anchor_y
-                                                   : win->cursor.y;
-        int ey = win->sel.anchor_y > win->cursor.y ? win->sel.anchor_y
-                                                   : win->cursor.y;
+        int sy = win->sel.anchor_y < win->cursor.y ? win->sel.anchor_y : win->cursor.y;
+        int ey = win->sel.anchor_y > win->cursor.y ? win->sel.anchor_y : win->cursor.y;
         if (row < sy || row > ey)
             return 0;
         int rcols = render_cols_ss(&buf->rows[row].render);
@@ -541,10 +520,8 @@ static int visual_row_span(const Buffer *buf, const Window *win, int cur_rx,
     }
 
     if (win->sel.type == SEL_VISUAL_BLOCK || E.mode == MODE_VISUAL_BLOCK) {
-        int sy = win->sel.anchor_y < win->cursor.y ? win->sel.anchor_y
-                                                   : win->cursor.y;
-        int ey = win->sel.anchor_y > win->cursor.y ? win->sel.anchor_y
-                                                   : win->cursor.y;
+        int sy = win->sel.anchor_y < win->cursor.y ? win->sel.anchor_y : win->cursor.y;
+        int ey = win->sel.anchor_y > win->cursor.y ? win->sel.anchor_y : win->cursor.y;
         if (row < sy || row > ey)
             return 0;
         int anchor_rx = win->sel.anchor_rx;
@@ -566,8 +543,7 @@ static int visual_row_span(const Buffer *buf, const Window *win, int cur_rx,
         return 1;
     }
 
-    if (!BOUNDS_CHECK(win->sel.anchor_y, buf->num_rows) ||
-        !BOUNDS_CHECK(win->cursor.y, buf->num_rows))
+    if (!BOUNDS_CHECK(win->sel.anchor_y, buf->num_rows) || !BOUNDS_CHECK(win->cursor.y, buf->num_rows))
         return 0;
 
     int ay = win->sel.anchor_y, ax = win->sel.anchor_x;
@@ -614,8 +590,7 @@ static int visual_row_span(const Buffer *buf, const Window *win, int cur_rx,
 static void ed_draw_rows_win(Abuf *ab, const Window *win) {
     Buffer *buf = NULL;
     assert(win != NULL);
-    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
 
     int gutter = window_gutter_width(win, win->height);
@@ -639,8 +614,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                 y++;
                 continue;
             }
-            int h_real =
-                row_visual_height(&buf->rows[y], content_cols, win->wrap);
+            int h_real = row_visual_height(&buf->rows[y], content_cols, win->wrap);
             int h_total = h_real + vtext_block_below_count(buf, y);
             if (target < h_total) {
                 row = y;
@@ -665,8 +639,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
         attrspan_clear(&buf->render_spans);
         int row_start = row < buf->num_rows ? row : buf->num_rows;
         int row_end = row_start;
-        for (int shown = 0; row_end < buf->num_rows && shown < win->height;
-             row_end++) {
+        for (int shown = 0; row_end < buf->num_rows && shown < win->height; row_end++) {
             if (!fold_is_line_hidden(&buf->folds, row_end))
                 shown++;
         }
@@ -692,9 +665,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
          * marker, selection, attribute spans, EOL vtext and
          * cursor mapping — just paint the virtual text. */
         if (buf && filerow < buf->num_rows) {
-            int h_real_now = win->wrap ? row_visual_height(&buf->rows[filerow],
-                                                           content_cols, 1)
-                                       : 1;
+            int h_real_now = win->wrap ? row_visual_height(&buf->rows[filerow], content_cols, 1) : 1;
             if (sub >= h_real_now) {
                 int virt_idx = sub - h_real_now;
                 if (E.show_line_numbers) {
@@ -704,9 +675,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                 const char *vtxt = NULL;
                 size_t vlen = 0;
                 const char *vsgr = NULL;
-                if (vtext_block_below_at(buf, filerow, virt_idx, &vtxt, &vlen,
-                                         &vsgr) &&
-                    vtxt) {
+                if (vtext_block_below_at(buf, filerow, virt_idx, &vtxt, &vlen, &vsgr) && vtxt) {
                     ansi_sgr_reset(ab);
                     ab_append_str(ab, vsgr ? vsgr : COLOR_COMMENT);
                     int take = (int)vlen;
@@ -721,14 +690,12 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                 /* Advance: same logic as the end-of-loop block, but
                  * unified so block_below increments sub the same way
                  * a wrap subline does. */
-                int h_total_now =
-                    h_real_now + vtext_block_below_count(buf, filerow);
+                int h_total_now = h_real_now + vtext_block_below_count(buf, filerow);
                 sub++;
                 if (sub >= h_total_now) {
                     sub = 0;
                     row++;
-                    while (row < buf->num_rows &&
-                           fold_is_line_hidden(&buf->folds, row))
+                    while (row < buf->num_rows && fold_is_line_hidden(&buf->folds, row))
                         row++;
                 }
                 continue;
@@ -754,8 +721,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                 if (buf->rows[filerow].fold_start) {
                     /* Check if fold is collapsed */
                     int fold_idx = fold_find_at_line(&buf->folds, filerow);
-                    if (fold_idx >= 0 &&
-                        buf->folds.regions[fold_idx].is_collapsed) {
+                    if (fold_idx >= 0 && buf->folds.regions[fold_idx].is_collapsed) {
                         fold_mark = '+'; /* Collapsed fold */
                     } else if (fold_idx >= 0) {
                         fold_mark = '-'; /* Expanded fold start */
@@ -763,8 +729,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                 } else if (buf->rows[filerow].fold_end) {
                     /* End of fold */
                     int fold_idx = fold_find_at_line(&buf->folds, filerow);
-                    if (fold_idx >= 0 &&
-                        !buf->folds.regions[fold_idx].is_collapsed) {
+                    if (fold_idx >= 0 && !buf->folds.regions[fold_idx].is_collapsed) {
                         fold_mark = '\\'; /* Fold end marker */
                     }
                 }
@@ -781,8 +746,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
             bool is_folded = false;
             if (buf->rows[filerow].fold_start) {
                 int fold_idx = fold_find_at_line(&buf->folds, filerow);
-                if (fold_idx >= 0 &&
-                    buf->folds.regions[fold_idx].is_collapsed) {
+                if (fold_idx >= 0 && buf->folds.regions[fold_idx].is_collapsed) {
                     is_folded = true;
                 }
             }
@@ -790,13 +754,11 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
             /* If folded, show fold indicator with first line */
             if (is_folded) {
                 int fold_idx = fold_find_at_line(&buf->folds, filerow);
-                int fold_lines = buf->folds.regions[fold_idx].end_line -
-                                 buf->folds.regions[fold_idx].start_line + 1;
+                int fold_lines = buf->folds.regions[fold_idx].end_line - buf->folds.regions[fold_idx].start_line + 1;
 
                 /* Show fold count prefix */
                 char fold_prefix[32];
-                snprintf(fold_prefix, sizeof(fold_prefix),
-                         "+%d ln: ", fold_lines);
+                snprintf(fold_prefix, sizeof(fold_prefix), "+%d ln: ", fold_lines);
                 ab_append_str(ab, fold_prefix);
 
                 /* Show first line content (trimmed to fit) */
@@ -812,8 +774,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                         len = available_cols;
                     if (len > 0 && start_rx < line_rcols) {
                         int sb = 0, blen = 0;
-                        render_slice_ss(&first_row->render, start_rx, len, &sb,
-                                        &blen);
+                        render_slice_ss(&first_row->render, start_rx, len, &sb, &blen);
                         if (blen > 0)
                             ab_append(ab, &first_row->render.data[sb], blen);
                     }
@@ -844,26 +805,22 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
 
                 if (len > 0) {
                     int sel_start_rx = 0, sel_end_rx = 0;
-                    int has_sel = visual_row_span(buf, win, cursor_rx, filerow,
-                                                  &sel_start_rx, &sel_end_rx);
+                    int has_sel = visual_row_span(buf, win, cursor_rx, filerow, &sel_start_rx, &sel_end_rx);
 
-#define APPEND_SLICE(start_rx_, slice_cols_)                                   \
-    do {                                                                       \
-        int __sb = 0, __blen = 0;                                              \
-        render_slice_ss(&buf->rows[filerow].render, (start_rx_),               \
-                        (slice_cols_), &__sb, &__blen);                        \
-        if (__blen > 0) {                                                      \
-            /* Highlighters push AttrSpans via HOOK_RENDER_PRE; the            \
-             * renderer walks them and emits SGR transitions. Buffers          \
-             * without any spans pass through as plain text. */                \
-            if (buf->render_spans.items &&                                     \
-                arrlen(buf->render_spans.items) > 0) {                         \
-                render_emit_slice_with_spans(ab, buf, filerow, (start_rx_),    \
-                                             (slice_cols_));                   \
-            } else {                                                           \
-                ab_append(ab, &buf->rows[filerow].render.data[__sb], __blen);  \
-            }                                                                  \
-        }                                                                      \
+#define APPEND_SLICE(start_rx_, slice_cols_)                                                                                                                   \
+    do {                                                                                                                                                       \
+        int __sb = 0, __blen = 0;                                                                                                                              \
+        render_slice_ss(&buf->rows[filerow].render, (start_rx_), (slice_cols_), &__sb, &__blen);                                                               \
+        if (__blen > 0) {                                                                                                                                      \
+            /* Highlighters push AttrSpans via HOOK_RENDER_PRE; the                                                                                            \
+             * renderer walks them and emits SGR transitions. Buffers                                                                                          \
+             * without any spans pass through as plain text. */                                                                                                \
+            if (buf->render_spans.items && arrlen(buf->render_spans.items) > 0) {                                                                              \
+                render_emit_slice_with_spans(ab, buf, filerow, (start_rx_), (slice_cols_));                                                                    \
+            } else {                                                                                                                                           \
+                ab_append(ab, &buf->rows[filerow].render.data[__sb], __blen);                                                                                  \
+            }                                                                                                                                                  \
+        }                                                                                                                                                      \
     } while (0)
 
                     if (!has_sel) {
@@ -873,18 +830,12 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                         int vis_end = vis_start + content_cols;
 
                         int pre_start = vis_start;
-                        int pre_end =
-                            sel_start_rx < vis_end
-                                ? (sel_start_rx > vis_start ? sel_start_rx
-                                                            : vis_start)
-                                : vis_end;
+                        int pre_end = sel_start_rx < vis_end ? (sel_start_rx > vis_start ? sel_start_rx : vis_start) : vis_end;
                         int pre_len = pre_end - pre_start;
                         APPEND_SLICE(pre_start, pre_len);
 
-                        int sel_vis_start =
-                            sel_start_rx < vis_start ? vis_start : sel_start_rx;
-                        int sel_vis_end =
-                            sel_end_rx > vis_end ? vis_end : sel_end_rx;
+                        int sel_vis_start = sel_start_rx < vis_start ? vis_start : sel_start_rx;
+                        int sel_vis_end = sel_end_rx > vis_end ? vis_end : sel_end_rx;
                         int sel_len = sel_vis_end - sel_vis_start;
                         if (sel_len > 0) {
                             ansi_invert_on(ab); /* inverse */
@@ -892,10 +843,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                             ansi_sgr_reset(ab); /* reset */
                         }
 
-                        int post_start =
-                            sel_end_rx > vis_start
-                                ? (sel_end_rx < vis_end ? sel_end_rx : vis_end)
-                                : vis_start;
+                        int post_start = sel_end_rx > vis_start ? (sel_end_rx < vis_end ? sel_end_rx : vis_end) : vis_start;
                         int post_len = vis_end - post_start;
                         APPEND_SLICE(post_start, post_len);
                     }
@@ -906,8 +854,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
                  * of the row, after the buffer slice and any selection
                  * inversion, so reverse-video does not bleed in. */
                 if (vtext_buffer_has_marks(buf) && start_rx <= line_rcols) {
-                    int h = row_visual_height(&buf->rows[filerow], content_cols,
-                                              win->wrap);
+                    int h = row_visual_height(&buf->rows[filerow], content_cols, win->wrap);
                     int is_last = win->wrap ? (sub == h - 1) : 1;
                     if (is_last) {
                         int painted = len > 0 ? len : 0;
@@ -932,8 +879,7 @@ static void ed_draw_rows_win(Abuf *ab, const Window *win) {
             if (sub >= h_total) {
                 sub = 0;
                 row++;
-                while (row < buf->num_rows &&
-                       fold_is_line_hidden(&buf->folds, row)) {
+                while (row < buf->num_rows && fold_is_line_hidden(&buf->folds, row)) {
                     row++;
                 }
             }
@@ -1091,8 +1037,7 @@ void ed_render_frame(void) {
     draw_message_bar(&ab, &lo);
 
     Buffer *buf = NULL;
-    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 &&
-        win->buffer_index < (int)arrlen(E.buffers))
+    if (arrlen(E.buffers) > 0 && win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers))
         buf = &E.buffers[win->buffer_index];
     int gutter = window_gutter_width(win, win->height);
     int margin = gutter ? (gutter + 1) : 0;

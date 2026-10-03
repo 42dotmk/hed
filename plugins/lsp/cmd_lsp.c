@@ -57,11 +57,9 @@ void cmd_lsp_start(const char *args) {
     args_next_token(args_skip_ws(args ? args : ""), lang, sizeof(lang));
 
     Buffer *buf = buf_cur();
-    const char *use_lang =
-        lang[0] ? lang : (buf && buf->filetype ? buf->filetype : NULL);
+    const char *use_lang = lang[0] ? lang : (buf && buf->filetype ? buf->filetype : NULL);
     if (!use_lang) {
-        ed_set_status_message(
-            "LSP: usage: lsp_start <lang>  (no filetype on current buffer)");
+        ed_set_status_message("LSP: usage: lsp_start <lang>  (no filetype on current buffer)");
         return;
     }
     const char *hint = (buf && buf->filename) ? buf->filename : NULL;
@@ -227,11 +225,9 @@ void cmd_lsp_toggle(const char *args) {
     char lang[64] = {0};
     args_next_token(args_skip_ws(args ? args : ""), lang, sizeof(lang));
     Buffer *buf = buf_cur();
-    const char *use_lang =
-        lang[0] ? lang : (buf && buf->filetype ? buf->filetype : NULL);
+    const char *use_lang = lang[0] ? lang : (buf && buf->filetype ? buf->filetype : NULL);
     if (!use_lang) {
-        ed_set_status_message(
-            "LSP: usage: lsp_toggle <lang>  (no filetype on current buffer)");
+        ed_set_status_message("LSP: usage: lsp_toggle <lang>  (no filetype on current buffer)");
         return;
     }
     if (lsp_server_running(use_lang)) {

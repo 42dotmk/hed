@@ -69,8 +69,7 @@ void win_attach_buf(Window *win, Buffer *buf) {
         return; /* Extra safety check */
     /* The outgoing buffer's cursor set captures this window's position
      * before win->cursor is overwritten below. */
-    if (BOUNDS_CHECK(win->buffer_index, arrlen(E.buffers)) &&
-        win->buffer_index != idx && win == window_cur())
+    if (BOUNDS_CHECK(win->buffer_index, arrlen(E.buffers)) && win->buffer_index != idx && win == window_cur())
         buf_cursor_sync_from_window(&E.buffers[win->buffer_index]);
     win->buffer_index = idx;
     buf_cursors_bind_window(buf, win);
@@ -119,16 +118,14 @@ void windows_split_vertical(void) {
     if (!E.wlayout_root) {
         E.wlayout_root = wlayout_init_root(0);
     }
-    WLayoutNode *leaf = wlayout_find_leaf_by_index(
-        E.wlayout_root, new_idx == 0 ? 0 : E.current_window - 1);
+    WLayoutNode *leaf = wlayout_find_leaf_by_index(E.wlayout_root, new_idx == 0 ? 0 : E.current_window - 1);
     if (!leaf) {
         leaf = wlayout_find_leaf_by_index(E.wlayout_root, E.current_window);
     }
     if (!leaf) {
         leaf = E.wlayout_root;
     }
-    WLayoutNode *base_leaf =
-        wlayout_find_leaf_by_index(E.wlayout_root, prev_idx);
+    WLayoutNode *base_leaf = wlayout_find_leaf_by_index(E.wlayout_root, prev_idx);
     if (!base_leaf)
         base_leaf = leaf;
     wlayout_split_leaf(base_leaf, WL_VERTICAL, new_idx);
@@ -153,8 +150,7 @@ void windows_split_horizontal(void) {
         E.wlayout_root = wlayout_init_root(0);
     }
 
-    WLayoutNode *base_leaf =
-        wlayout_find_leaf_by_index(E.wlayout_root, prev_idx);
+    WLayoutNode *base_leaf = wlayout_find_leaf_by_index(E.wlayout_root, prev_idx);
     if (!base_leaf)
         base_leaf = E.wlayout_root;
     wlayout_split_leaf(base_leaf, WL_HORIZONTAL, new_idx);

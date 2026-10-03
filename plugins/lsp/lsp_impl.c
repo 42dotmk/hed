@@ -130,9 +130,7 @@ static LspServer *lsp_server_for_lang(const char *lang) {
     return NULL;
 }
 
-int lsp_server_running(const char *lang) {
-    return lsp_server_for_lang(lang) != NULL;
-}
+int lsp_server_running(const char *lang) { return lsp_server_for_lang(lang) != NULL; }
 
 static LspServer *lsp_server_for_buffer(Buffer *buf) {
     if (!buf || !buf->filetype)
@@ -217,8 +215,7 @@ static void lsp_pending_add(LspServer *srv, int id, LspReqKind kind) {
     log_msg("LSP: pending table full, dropping request id=%d", id);
 }
 
-static void lsp_pending_add_completion(LspServer *srv, int id, int buf_idx,
-                                       int line, int col, unsigned token) {
+static void lsp_pending_add_completion(LspServer *srv, int id, int buf_idx, int line, int col, unsigned token) {
     for (int i = 0; i < LSP_PENDING_MAX; i++) {
         if (srv->pending[i].kind == LSP_REQ_NONE) {
             srv->pending[i] = (LspPending){
@@ -249,8 +246,7 @@ static LspPending lsp_pending_pop(LspServer *srv, int id) {
 
 /* ------------------------------------------------------- send primitives */
 
-static void lsp_send_request(LspServer *srv, const char *method, cJSON *params,
-                             int req_id) {
+static void lsp_send_request(LspServer *srv, const char *method, cJSON *params, int req_id) {
     if (!srv || srv->to_fd < 0) {
         if (params)
             cJSON_Delete(params);
@@ -261,8 +257,7 @@ static void lsp_send_request(LspServer *srv, const char *method, cJSON *params,
     log_msg("LSP[%s]: → %s id=%d", srv->lang, method, req_id);
 }
 
-static void lsp_send_notification(LspServer *srv, const char *method,
-                                  cJSON *params) {
+static void lsp_send_notification(LspServer *srv, const char *method, cJSON *params) {
     if (!srv || srv->to_fd < 0) {
         if (params)
             cJSON_Delete(params);
@@ -321,15 +316,7 @@ static void lsp_send_initialize(LspServer *srv) {
     cJSON *cak = cJSON_CreateObject();
     cJSON *kinds = cJSON_CreateArray();
     static const char *const kind_names[] = {
-        "",
-        "quickfix",
-        "refactor",
-        "refactor.extract",
-        "refactor.inline",
-        "refactor.rewrite",
-        "source",
-        "source.organizeImports",
-        "source.fixAll",
+        "", "quickfix", "refactor", "refactor.extract", "refactor.inline", "refactor.rewrite", "source", "source.organizeImports", "source.fixAll",
     };
     for (size_t i = 0; i < sizeof(kind_names) / sizeof(kind_names[0]); i++)
         cJSON_AddItemToArray(kinds, cJSON_CreateString(kind_names[i]));
@@ -401,16 +388,13 @@ static void lsp_parse_capabilities(LspServer *srv, cJSON *result) {
     cJSON *caps = result ? json_get_object(result, "capabilities") : NULL;
     srv->cap_code_action = lsp_cap_flag(caps, "codeActionProvider");
     cJSON *cap = caps ? json_get_object(caps, "codeActionProvider") : NULL;
-    srv->cap_code_action_resolve =
-        cap && json_get_bool(cap, "resolveProvider", 0);
+    srv->cap_code_action_resolve = cap && json_get_bool(cap, "resolveProvider", 0);
     srv->cap_rename = lsp_cap_flag(caps, "renameProvider");
     srv->cap_formatting = lsp_cap_flag(caps, "documentFormattingProvider");
-    srv->cap_range_formatting =
-        lsp_cap_flag(caps, "documentRangeFormattingProvider");
+    srv->cap_range_formatting = lsp_cap_flag(caps, "documentRangeFormattingProvider");
     srv->cap_references = lsp_cap_flag(caps, "referencesProvider");
-    log_msg("LSP[%s]: caps: codeAction=%d(resolve=%d) rename=%d fmt=%d/%d",
-            srv->lang, srv->cap_code_action, srv->cap_code_action_resolve,
-            srv->cap_rename, srv->cap_formatting, srv->cap_range_formatting);
+    log_msg("LSP[%s]: caps: codeAction=%d(resolve=%d) rename=%d fmt=%d/%d", srv->lang, srv->cap_code_action, srv->cap_code_action_resolve, srv->cap_rename,
+            srv->cap_formatting, srv->cap_range_formatting);
     cJSON *comp = caps ? json_get_object(caps, "completionProvider") : NULL;
     cJSON *trig = comp ? json_get_array(comp, "triggerCharacters") : NULL;
     if (!trig)
@@ -418,8 +402,7 @@ static void lsp_parse_capabilities(LspServer *srv, cJSON *result) {
     size_t w = 0;
     for (int i = 0; i < cJSON_GetArraySize(trig); i++) {
         cJSON *t = cJSON_GetArrayItem(trig, i);
-        if (cJSON_IsString(t) && t->valuestring && t->valuestring[0] &&
-            w + 1 < sizeof(srv->trigger_chars)) {
+        if (cJSON_IsString(t) && t->valuestring && t->valuestring[0] && w + 1 < sizeof(srv->trigger_chars)) {
             /* Multi-byte trigger strings ("->", "::"): their last byte
              * is the one that arrives right before completion fires. */
             const char *s = t->valuestring;
@@ -427,8 +410,7 @@ static void lsp_parse_capabilities(LspServer *srv, cJSON *result) {
         }
     }
     srv->trigger_chars[w] = '\0';
-    log_msg("LSP[%s]: completion triggers: \"%s\"", srv->lang,
-            srv->trigger_chars);
+    log_msg("LSP[%s]: completion triggers: \"%s\"", srv->lang, srv->trigger_chars);
 }
 
 static void lsp_send_initialized(LspServer *srv) {
@@ -441,8 +423,7 @@ static void lsp_send_initialized(LspServer *srv) {
 static void lsp_notify_existing_buffers(LspServer *srv) {
     for (ptrdiff_t i = 0; i < arrlen(E.buffers); i++) {
         Buffer *buf = &E.buffers[i];
-        if (buf && buf->filetype && buf->filename &&
-            strcmp(buf->filetype, srv->lang) == 0)
+        if (buf && buf->filetype && buf->filename && strcmp(buf->filetype, srv->lang) == 0)
             lsp_on_buffer_open(buf);
     }
 }
@@ -642,8 +623,7 @@ static void lsp_strip_snippet(char *s) {
 /* Convert a completion response into CmpItems for the completion
  * plugin's menu. `pop` carries the request position (for textEdit
  * range conversion) and the menu token. */
-static void lsp_handle_completion_result(LspServer *srv, const LspPending *pop,
-                                         cJSON *result) {
+static void lsp_handle_completion_result(LspServer *srv, const LspPending *pop, cJSON *result) {
     /* The request row's text, for UTF-16 → byte column conversion of
      * textEdit ranges. May legitimately be gone (buffer closed). */
     const char *rowtext = NULL;
@@ -658,8 +638,7 @@ static void lsp_handle_completion_result(LspServer *srv, const LspPending *pop,
 
     cJSON *items = NULL;
     if (result && !cJSON_IsNull(result))
-        items =
-            cJSON_IsArray(result) ? result : json_get_array(result, "items");
+        items = cJSON_IsArray(result) ? result : json_get_array(result, "items");
     int n = items ? cJSON_GetArraySize(items) : 0;
     if (n > 200)
         n = 200;
@@ -705,12 +684,9 @@ static void lsp_handle_completion_result(LspServer *srv, const LspPending *pop,
                 range = json_get_object(edit, "insert");
             cJSON *start = range ? json_get_object(range, "start") : NULL;
             cJSON *end = range ? json_get_object(range, "end") : NULL;
-            if (start && end && rowtext &&
-                json_get_int(start, "line", -1) == pop->req_line) {
-                o->edit_start = lsp_utf16_to_cx(
-                    rowtext, rowlen, json_get_int(start, "character", 0));
-                o->edit_end = lsp_utf16_to_cx(
-                    rowtext, rowlen, json_get_int(end, "character", 0));
+            if (start && end && rowtext && json_get_int(start, "line", -1) == pop->req_line) {
+                o->edit_start = lsp_utf16_to_cx(rowtext, rowlen, json_get_int(start, "character", 0));
+                o->edit_end = lsp_utf16_to_cx(rowtext, rowlen, json_get_int(end, "character", 0));
             }
         }
         if (!ins || !*ins)
@@ -780,8 +756,7 @@ static void lsp_handle_hover_result(cJSON *result) {
 }
 
 static void lsp_place_cursor(int line, int col);
-static void lsp_request_metadata(LspServer *srv, const char *uri, int line,
-                                 int col);
+static void lsp_request_metadata(LspServer *srv, const char *uri, int line, int col);
 
 static void lsp_handle_definition_result(LspServer *srv, cJSON *result) {
     if (!result || cJSON_IsNull(result)) {
@@ -862,15 +837,13 @@ static void lsp_place_cursor(int line, int col) {
  * buffer whose filename is that URI, so further definition/hover
  * requests from inside it resolve against the same virtual document. */
 
-static void lsp_request_metadata(LspServer *srv, const char *uri, int line,
-                                 int col) {
+static void lsp_request_metadata(LspServer *srv, const char *uri, int line, int col) {
     int idx = buf_special_find(uri);
     if (idx >= 0) {
         kb_jump_save_current();
         buf_special_show(idx);
         lsp_place_cursor(line, col);
-        ed_set_status_message("LSP: jumped to %s:%d", E.buffers[idx].title,
-                              line + 1);
+        ed_set_status_message("LSP: jumped to %s:%d", E.buffers[idx].title, line + 1);
         return;
     }
     cJSON *params = cJSON_CreateObject();
@@ -908,14 +881,9 @@ static void lsp_handle_metadata_result(LspPending *pend, cJSON *result) {
     const char *assembly = json_get_string(result, "assemblyName");
     const char *symbol = json_get_string(result, "symbolName");
     char title[256];
-    snprintf(title, sizeof(title), "[%s] %s", assembly ? assembly : "metadata",
-             symbol ? symbol : uri);
+    snprintf(title, sizeof(title), "[%s] %s", assembly ? assembly : "metadata", symbol ? symbol : uri);
 
-    BufSpecial spec = {.name = uri,
-                       .title = title,
-                       .filetype = "csharp",
-                       .readonly = 1,
-                       .as_filename = 1};
+    BufSpecial spec = {.name = uri, .title = title, .filetype = "csharp", .readonly = 1, .as_filename = 1};
     int idx = buf_special_get(&spec, NULL);
     if (idx < 0) {
         ed_set_status_message("LSP: could not open decompiled buffer");
@@ -978,8 +946,7 @@ static void lsp_run_code_action(LspServer *srv, cJSON *action, int resolved) {
         if (!resolved && srv->cap_code_action_resolve) {
             int id = srv->next_id++;
             lsp_pending_add(srv, id, LSP_REQ_CODE_ACTION_RESOLVE);
-            lsp_send_request(srv, "codeAction/resolve",
-                             cJSON_Duplicate(action, 1), id);
+            lsp_send_request(srv, "codeAction/resolve", cJSON_Duplicate(action, 1), id);
             return;
         }
         ed_set_status_message("LSP: '%s' has nothing to apply", title);
@@ -988,15 +955,13 @@ static void lsp_run_code_action(LspServer *srv, cJSON *action, int resolved) {
     if (edit) {
         int files = 0;
         int n = lsp_apply_workspace_edit(edit, title, &files);
-        ed_set_status_message("LSP: %s — %d edit(s) in %d file(s)", title, n,
-                              files);
+        ed_set_status_message("LSP: %s — %d edit(s) in %d file(s)", title, n, files);
     }
     if (cJSON_IsObject(cmd))
         lsp_execute_command(srv, cmd);
 }
 
-static void lsp_handle_code_action_result(LspServer *srv, const LspPending *pop,
-                                          cJSON *result) {
+static void lsp_handle_code_action_result(LspServer *srv, const LspPending *pop, cJSON *result) {
     int n = (result && cJSON_IsArray(result)) ? cJSON_GetArraySize(result) : 0;
     if (n <= 0) {
         ed_set_status_message("LSP: no code actions here");
@@ -1016,9 +981,8 @@ static void lsp_handle_code_action_result(LspServer *srv, const LspPending *pop,
         const char *title = json_get_string(a, "title");
         const char *kind = json_get_string(a, "kind");
         char line[512];
-        snprintf(line, sizeof(line), "%d: %s%s%s%s", i + 1,
-                 title ? title : "(untitled)", kind && *kind ? "  [" : "",
-                 kind ? kind : "", kind && *kind ? "]" : "");
+        snprintf(line, sizeof(line), "%d: %s%s%s%s", i + 1, title ? title : "(untitled)", kind && *kind ? "  [" : "", kind ? kind : "",
+                 kind && *kind ? "]" : "");
         for (char *c = line; *c; c++)
             if (*c == '\n' || *c == '\r')
                 *c = ' ';
@@ -1076,8 +1040,7 @@ static void lsp_handle_formatting_result(LspPending *pend, cJSON *result) {
 
 /* Diagnostics the server published for `uri` whose range touches
  * [sl:sc, el:ec] (UTF-16 columns) — the codeAction context. */
-static cJSON *lsp_diags_in_range(const char *uri, int sl, int sc, int el,
-                                 int ec) {
+static cJSON *lsp_diags_in_range(const char *uri, int sl, int sc, int el, int ec) {
     cJSON *out = cJSON_CreateArray();
     LspDiagFile *slot = NULL;
     for (ptrdiff_t i = 0; i < arrlen(g_diags); i++) {
@@ -1095,10 +1058,8 @@ static cJSON *lsp_diags_in_range(const char *uri, int sl, int sc, int el,
         cJSON *de = range ? json_get_object(range, "end") : NULL;
         if (!ds || !de)
             continue;
-        int dsl = json_get_int(ds, "line", 0),
-            dsc = json_get_int(ds, "character", 0);
-        int del = json_get_int(de, "line", 0),
-            dec = json_get_int(de, "character", 0);
+        int dsl = json_get_int(ds, "line", 0), dsc = json_get_int(ds, "character", 0);
+        int del = json_get_int(de, "line", 0), dec = json_get_int(de, "character", 0);
         int before = del < sl || (del == sl && dec < sc);
         int after = dsl > el || (dsl == el && dsc > ec);
         if (!before && !after)
@@ -1119,15 +1080,13 @@ static const char *lsp_qf_path(const char *path) {
 
 /* Text of 0-based `line` in `path`: from the open buffer when there is
  * one (live, possibly unsaved), else from disk. */
-static void lsp_line_text(const char *uri, const char *path, int line,
-                          char *out, size_t sz) {
+static void lsp_line_text(const char *uri, const char *path, int line, char *out, size_t sz) {
     out[0] = '\0';
     int idx = lsp_buffer_for_uri(uri, 0);
     if (idx >= 0) {
         Buffer *b = &E.buffers[idx];
         if (line >= 0 && line < b->num_rows)
-            snprintf(out, sz, "%.*s", (int)b->rows[line].chars.len,
-                     b->rows[line].chars.data);
+            snprintf(out, sz, "%.*s", (int)b->rows[line].chars.len, b->rows[line].chars.data);
         return;
     }
     FsLines *r = NULL;
@@ -1303,10 +1262,7 @@ void lsp_cmd_diagnostics(void) {
         const char *fp = fs_uri_to_path(df->uri);
         for (ptrdiff_t i = 0; i < arrlen(df->items); i++) {
             LspDiag *d = &df->items[i];
-            const char *sev = (d->severity == 1)   ? "E"
-                              : (d->severity == 2) ? "W"
-                              : (d->severity == 3) ? "I"
-                                                   : "H";
+            const char *sev = (d->severity == 1) ? "E" : (d->severity == 2) ? "W" : (d->severity == 3) ? "I" : "H";
             char text[1024];
             snprintf(text, sizeof(text), "[%s] %s", sev, d->message);
             qf_add(&E.qf, lsp_qf_path(fp), d->line + 1, d->col + 1, text);
@@ -1334,8 +1290,7 @@ static void lsp_process_notification(LspServer *srv, cJSON *json) {
         const char *uri = json_get_string(params, "uri");
         cJSON *diag = json_get_array(params, "diagnostics");
         int cnt = diag ? cJSON_GetArraySize(diag) : 0;
-        log_msg("LSP[%s]: diagnostics for %s: %d items", srv->lang,
-                uri ? uri : "?", cnt);
+        log_msg("LSP[%s]: diagnostics for %s: %d items", srv->lang, uri ? uri : "?", cnt);
         if (uri)
             lsp_diag_replace(uri, diag, cnt);
     } else if (strcmp(method, "window/showMessage") == 0) {
@@ -1354,8 +1309,7 @@ static void lsp_process_notification(LspServer *srv, cJSON *json) {
 /* Server→client REQUESTS (id + method) must be answered or servers
  * that block on them (rust-analyzer, lua-language-server) stall the
  * whole session. We decline everything gracefully. */
-static void lsp_process_server_request(LspServer *srv, cJSON *json,
-                                       const cJSON *id, const char *method) {
+static void lsp_process_server_request(LspServer *srv, cJSON *json, const cJSON *id, const char *method) {
     log_msg("LSP[%s]: ←? %s (server request)", srv->lang, method);
     cJSON *reply;
     if (strcmp(method, "workspace/configuration") == 0) {
@@ -1374,20 +1328,16 @@ static void lsp_process_server_request(LspServer *srv, cJSON *json,
         cJSON *result = cJSON_CreateObject();
         if (edit) {
             int files = 0;
-            int n = lsp_apply_workspace_edit(edit, label ? label : "lsp edit",
-                                             &files);
-            ed_set_status_message("LSP: %s — %d edit(s) in %d file(s)",
-                                  label ? label : "applied edit", n, files);
+            int n = lsp_apply_workspace_edit(edit, label ? label : "lsp edit", &files);
+            ed_set_status_message("LSP: %s — %d edit(s) in %d file(s)", label ? label : "applied edit", n, files);
             cJSON_AddBoolToObject(result, "applied", 1);
         } else {
             cJSON_AddBoolToObject(result, "applied", 0);
             cJSON_AddStringToObject(result, "failureReason", "no edit");
         }
         reply = jrpc_response(id, result);
-    } else if (strcmp(method, "client/registerCapability") == 0 ||
-               strcmp(method, "client/unregisterCapability") == 0 ||
-               strcmp(method, "window/workDoneProgress/create") == 0 ||
-               strcmp(method, "window/showMessageRequest") == 0 ||
+    } else if (strcmp(method, "client/registerCapability") == 0 || strcmp(method, "client/unregisterCapability") == 0 ||
+               strcmp(method, "window/workDoneProgress/create") == 0 || strcmp(method, "window/showMessageRequest") == 0 ||
                strcmp(method, "workspace/workspaceFolders") == 0) {
         reply = jrpc_response(id, cJSON_CreateNull());
     } else {
@@ -1586,8 +1536,7 @@ void lsp_on_buffer_open(Buffer *buf) {
      * handler will replay didOpen for this buffer once the handshake
      * completes, so we just return here. */
     if (!srv && g_autostart && lsp_servers_lookup(buf->filetype)) {
-        log_msg("LSP: auto-start triggered for %s (file=%s)", buf->filetype,
-                buf->filename);
+        log_msg("LSP: auto-start triggered for %s (file=%s)", buf->filetype, buf->filename);
         lsp_cmd_start(buf->filetype, buf->filename);
         return;
     }
@@ -1715,14 +1664,12 @@ static LspServer *lsp_server_ready(Buffer *buf, int quiet) {
     LspServer *srv = lsp_server_for_buffer(buf);
     if (!srv) {
         if (!quiet)
-            ed_set_status_message("LSP[%s]: no server (try :lsp_start)",
-                                  buf->filetype ? buf->filetype : "?");
+            ed_set_status_message("LSP[%s]: no server (try :lsp_start)", buf->filetype ? buf->filetype : "?");
         return NULL;
     }
     if (!srv->initialized) {
         if (!quiet)
-            ed_set_status_message("LSP[%s]: still initializing, try again",
-                                  srv->lang);
+            ed_set_status_message("LSP[%s]: still initializing, try again", srv->lang);
         return NULL;
     }
     return srv;
@@ -1799,8 +1746,7 @@ static cJSON *lsp_textdoc_json(const char *uri) {
     return textdoc;
 }
 
-void lsp_request_code_action(Buffer *buf, int sl, int sc, int el, int ec,
-                             const char *only) {
+void lsp_request_code_action(Buffer *buf, int sl, int sc, int el, int ec, const char *only) {
     LspServer *srv = lsp_server_ready(buf, 0);
     if (!srv)
         return;
@@ -1816,13 +1762,11 @@ void lsp_request_code_action(Buffer *buf, int sl, int sc, int el, int ec,
     cJSON *params = cJSON_CreateObject();
     cJSON_AddItemToObject(params, "textDocument", lsp_textdoc_json(uri));
     cJSON *range = cJSON_CreateObject();
-    cJSON_AddItemToObject(range, "start",
-                          lsp_position_json(buf, sl, sc, &su16));
+    cJSON_AddItemToObject(range, "start", lsp_position_json(buf, sl, sc, &su16));
     cJSON_AddItemToObject(range, "end", lsp_position_json(buf, el, ec, &eu16));
     cJSON_AddItemToObject(params, "range", range);
     cJSON *ctx = cJSON_CreateObject();
-    cJSON_AddItemToObject(ctx, "diagnostics",
-                          lsp_diags_in_range(uri, sl, su16, el, eu16));
+    cJSON_AddItemToObject(ctx, "diagnostics", lsp_diags_in_range(uri, sl, su16, el, eu16));
     if (only && *only) {
         cJSON *arr = cJSON_CreateArray();
         cJSON_AddItemToArray(arr, cJSON_CreateString(only));
@@ -1875,8 +1819,7 @@ void lsp_request_formatting(Buffer *buf, int sl, int el) {
         return;
     int ranged = sl >= 0 && el >= 0;
     if (ranged ? !srv->cap_range_formatting : !srv->cap_formatting) {
-        ed_set_status_message("LSP[%s]: server has no %sformatting", srv->lang,
-                              ranged ? "range " : "");
+        ed_set_status_message("LSP[%s]: server has no %sformatting", srv->lang, ranged ? "range " : "");
         return;
     }
     lsp_sync_document(buf);
@@ -1890,10 +1833,8 @@ void lsp_request_formatting(Buffer *buf, int sl, int el) {
             el = buf->num_rows - 1;
         int elen = el >= 0 ? (int)buf->rows[el].chars.len : 0;
         cJSON *range = cJSON_CreateObject();
-        cJSON_AddItemToObject(range, "start",
-                              lsp_position_json(buf, sl, 0, NULL));
-        cJSON_AddItemToObject(range, "end",
-                              lsp_position_json(buf, el, elen, NULL));
+        cJSON_AddItemToObject(range, "start", lsp_position_json(buf, sl, 0, NULL));
+        cJSON_AddItemToObject(range, "end", lsp_position_json(buf, el, elen, NULL));
         cJSON_AddItemToObject(params, "range", range);
     }
     cJSON *opts = cJSON_CreateObject();
@@ -1909,10 +1850,7 @@ void lsp_request_formatting(Buffer *buf, int sl, int el) {
                 .kind = LSP_REQ_FORMATTING,
                 .uri = uri,
             };
-            lsp_send_request(srv,
-                             ranged ? "textDocument/rangeFormatting"
-                                    : "textDocument/formatting",
-                             params, id);
+            lsp_send_request(srv, ranged ? "textDocument/rangeFormatting" : "textDocument/formatting", params, id);
             return;
         }
     }
@@ -1960,9 +1898,7 @@ int lsp_definition_try(void) {
 /* ------------------------------------------------ completion source
  * The completion plugin owns the menu; this source feeds it. */
 
-static int lsp_cmp_available(Buffer *buf) {
-    return lsp_server_ready(buf, 1) != NULL;
-}
+static int lsp_cmp_available(Buffer *buf) { return lsp_server_ready(buf, 1) != NULL; }
 
 static int lsp_cmp_is_trigger(Buffer *buf, int c) {
     LspServer *srv = lsp_server_for_buffer(buf);
@@ -1994,9 +1930,7 @@ static const CompletionSource lsp_cmp_source = {
     .request = lsp_cmp_request,
 };
 
-void lsp_completion_source_register(void) {
-    completion_source_register(&lsp_cmp_source);
-}
+void lsp_completion_source_register(void) { completion_source_register(&lsp_cmp_source); }
 
 /* ------------------------------------------------ connect / disconnect */
 
@@ -2031,8 +1965,7 @@ static LspServer *lsp_server_alloc(const char *lang, const char *root_uri) {
  * Both FIFOs must already exist and the server must already have them open.
  * Open O_RDWR to avoid blocking on a half-open FIFO.
  */
-static int lsp_connect_pipe(LspServer *srv, const char *to_path,
-                            const char *from_path) {
+static int lsp_connect_pipe(LspServer *srv, const char *to_path, const char *from_path) {
     srv->to_fd = open(to_path, O_RDWR);
     if (srv->to_fd < 0) {
         log_msg("LSP: open to_pipe %s: %s", to_path, strerror(errno));
@@ -2047,8 +1980,7 @@ static int lsp_connect_pipe(LspServer *srv, const char *to_path,
     }
     int fl = fcntl(srv->from_fd, F_GETFL, 0);
     fcntl(srv->from_fd, F_SETFL, fl | O_NONBLOCK);
-    log_msg("LSP[%s]: connected via pipes %s / %s", srv->lang, to_path,
-            from_path);
+    log_msg("LSP[%s]: connected via pipes %s / %s", srv->lang, to_path, from_path);
     return 0;
 }
 
@@ -2061,8 +1993,7 @@ static int lsp_connect_tcp(LspServer *srv, const char *host, int port) {
     snprintf(port_str, sizeof(port_str), "%d", port);
 
     if (getaddrinfo(host, port_str, &hints, &res) != 0 || !res) {
-        log_msg("LSP: getaddrinfo %s:%d failed: %s", host, port,
-                strerror(errno));
+        log_msg("LSP: getaddrinfo %s:%d failed: %s", host, port, strerror(errno));
         return -1;
     }
 
@@ -2127,8 +2058,7 @@ int lsp_cmd_start(const char *lang, const char *hint_path) {
     }
 
     char root_dir[1024];
-    if (!fs_find_root_marker(hint_path && *hint_path ? hint_path : E.cwd,
-                             def->root_markers, root_dir, sizeof(root_dir))) {
+    if (!fs_find_root_marker(hint_path && *hint_path ? hint_path : E.cwd, def->root_markers, root_dir, sizeof(root_dir))) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat-truncation"
         snprintf(root_dir, sizeof(root_dir), "%s", E.cwd);
@@ -2147,31 +2077,26 @@ int lsp_cmd_start(const char *lang, const char *hint_path) {
     }
 
     if (lsp_spawn_process(srv, def->argv) < 0) {
-        ed_set_status_message("LSP[%s]: spawn '%s' failed (is it installed?)",
-                              lang, def->argv[0]);
+        ed_set_status_message("LSP[%s]: spawn '%s' failed (is it installed?)", lang, def->argv[0]);
         lsp_server_remove(srv);
         return -1;
     }
 
     ed_loop_register(srv->lang, srv->from_fd, lsp_on_readable, srv);
     lsp_send_initialize(srv);
-    ed_set_status_message("LSP[%s]: starting %s (root %s)", lang, def->argv[0],
-                          root_dir);
+    ed_set_status_message("LSP[%s]: starting %s (root %s)", lang, def->argv[0], root_dir);
     return 0;
 }
 
-int lsp_cmd_connect(const char *lang, const char *to_addr,
-                    const char *from_addr, const char *root_uri) {
+int lsp_cmd_connect(const char *lang, const char *to_addr, const char *from_addr, const char *root_uri) {
     if (!lang || !to_addr) {
-        ed_set_status_message(
-            "LSP: usage: lsp_connect <lang> tcp <host>:<port>  "
-            "or  lsp_connect <lang> <to_pipe> <from_pipe>");
+        ed_set_status_message("LSP: usage: lsp_connect <lang> tcp <host>:<port>  "
+                              "or  lsp_connect <lang> <to_pipe> <from_pipe>");
         return -1;
     }
 
     if (lsp_server_for_lang(lang)) {
-        ed_set_status_message(
-            "LSP[%s]: already connected (use lsp_disconnect first)", lang);
+        ed_set_status_message("LSP[%s]: already connected (use lsp_disconnect first)", lang);
         return -1;
     }
 
@@ -2206,8 +2131,7 @@ int lsp_cmd_connect(const char *lang, const char *to_addr,
         /* parse last colon as separator so IPv6 addrs work */
         const char *colon = strrchr(from_addr, ':');
         if (!colon) {
-            ed_set_status_message(
-                "LSP: invalid address '%s' (expected host:port)", from_addr);
+            ed_set_status_message("LSP: invalid address '%s' (expected host:port)", from_addr);
             goto fail;
         }
         size_t hlen = (size_t)(colon - from_addr);
@@ -2276,10 +2200,7 @@ void lsp_cmd_status(void) {
         LspServer *srv = g_servers[i];
         if (!srv)
             continue;
-        off +=
-            snprintf(buf + off, sizeof(buf) - (size_t)off, " [%s %s fd=%d/%d]",
-                     srv->lang, srv->initialized ? "ready" : "init", srv->to_fd,
-                     srv->from_fd);
+        off += snprintf(buf + off, sizeof(buf) - (size_t)off, " [%s %s fd=%d/%d]", srv->lang, srv->initialized ? "ready" : "init", srv->to_fd, srv->from_fd);
     }
     ed_set_status_message("%s", buf);
 }

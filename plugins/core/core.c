@@ -21,8 +21,7 @@
  * (kb_operator_move), so cmap'd motions like { / } stay jumpable. */
 static void goto_jump_save(Buffer *buf, Window *win, int target_y) {
     if (buf->filename && abs(target_y - win->cursor.y) >= 5)
-        jump_list_add(&E.jump_list, buf->filename, win->cursor.x,
-                      win->cursor.y);
+        jump_list_add(&E.jump_list, buf->filename, win->cursor.x, win->cursor.y);
 }
 
 static void cmd_goto(const char *args) {
@@ -245,8 +244,7 @@ static void cmd_vt_demo_block(const char *args) {
     if (!args || !*args) {
         int dropped = vtext_clear_line(buf, ns, line);
         if (dropped > 0) {
-            ed_set_status_message("vt-demo-block: cleared on line %d",
-                                  line + 1);
+            ed_set_status_message("vt-demo-block: cleared on line %d", line + 1);
             return;
         }
         args = "  block line 1|  block line 2|  block line 3";
@@ -265,8 +263,7 @@ static void cmd_vt_demo_block(const char *args) {
 
     vtext_clear_line(buf, ns, line);
     if (vtext_set_block_below(buf, ns, line, text, n, COLOR_COMMENT) == 0) {
-        ed_set_status_message("vt-demo-block: set %d row(s) on line %d",
-                              vtext_block_below_count(buf, line), line + 1);
+        ed_set_status_message("vt-demo-block: set %d row(s) on line %d", vtext_block_below_count(buf, line), line + 1);
     } else {
         ed_set_status_message("vt-demo-block: failed to set");
     }
@@ -298,8 +295,7 @@ static void cmd_ftmap(const char *args) {
         return;
     }
     char path[PATH_MAX];
-    if (!fs_path_config("filetypes", path, sizeof(path)) ||
-        fs_filetype_remember(path, key, ft) != ED_OK) {
+    if (!fs_path_config("filetypes", path, sizeof(path)) || fs_filetype_remember(path, key, ft) != ED_OK) {
         fs_filetype_register(key, ft); /* at least this session */
         ed_set_status_message("ftmap: could not write %s", path);
     }
@@ -321,8 +317,7 @@ static void cmd_ftmap(const char *args) {
         hook_fire_buffer(HOOK_BUFFER_OPEN, &ev);
         updated++;
     }
-    ed_set_status_message("ftmap: %s -> %s (%d buffer%s updated)", key, ft,
-                          updated, updated == 1 ? "" : "s");
+    ed_set_status_message("ftmap: %s -> %s (%d buffer%s updated)", key, ft, updated, updated == 1 ? "" : "s");
 }
 
 static void cmd_log(const char *args) {
@@ -399,11 +394,9 @@ static void register_commands(void) {
     cmd("wk", cmd_wup, "focus window up");
     cmd("wl", cmd_wright, "focus window right");
     cmd("wgrowwidth", cmd_wgrowwidth, "grow window width by N (default 5)");
-    cmd("wshrinkwidth", cmd_wshrinkwidth,
-        "shrink window width by N (default 5)");
+    cmd("wshrinkwidth", cmd_wshrinkwidth, "shrink window width by N (default 5)");
     cmd("wgrowheight", cmd_wgrowheight, "grow window height by N (default 5)");
-    cmd("wshrinkheight", cmd_wshrinkheight,
-        "shrink window height by N (default 5)");
+    cmd("wshrinkheight", cmd_wshrinkheight, "shrink window height by N (default 5)");
     cmd("modal", cmd_modal_from_current, "convert current window to modal");
     cmd("unmodal", cmd_modal_to_layout, "convert modal back to normal window");
     cmd("foldnew", cmd_fold_new, "create fold region");
@@ -423,20 +416,16 @@ static void register_commands(void) {
     cmd("change", cmd_change, "change <textobj>");
     cmd("yank", cmd_yank, "yank <textobj> (selection if active)");
     cmd("select", cmd_select, "visually select <textobj>");
-    cmd("select_line", cmd_select_line,
-        "select current line; repeat extends line-wise");
+    cmd("select_line", cmd_select_line, "select current line; repeat extends line-wise");
     cmd("extend", cmd_extend,
         "extend selection by <motion> [count] (textobj or "
         "left/right/up/down/pageup/pagedown)");
     cmd("delete_line", cmd_delete_line, "delete current line");
     cmd("delete_char", cmd_delete_char, "delete char under cursor");
     cmd("delete_eol", cmd_delete_eol, "delete to end of line");
-    cmd("delete_forward", cmd_delete_forward,
-        "delete selection/char forward (joins lines at eol)");
-    cmd("delete_word_left", cmd_delete_word_left,
-        "delete word run left (joins lines at bol)");
-    cmd("delete_word_right", cmd_delete_word_right,
-        "delete word run right (joins lines at eol)");
+    cmd("delete_forward", cmd_delete_forward, "delete selection/char forward (joins lines at eol)");
+    cmd("delete_word_left", cmd_delete_word_left, "delete word run left (joins lines at bol)");
+    cmd("delete_word_right", cmd_delete_word_right, "delete word run right (joins lines at eol)");
     cmd("change_line", cmd_change_line, "change current line");
     cmd("change_eol", cmd_change_eol, "change to end of line");
     cmd("yank_line", cmd_yank_line, "yank current line");
@@ -451,14 +440,11 @@ static void register_commands(void) {
     cmd("toggle_comment", cmd_toggle_comment, "toggle line comment");
     cmd("upcase_word", cmd_upcase_word, "upcase to end of word (M-u)");
     cmd("downcase_word", cmd_downcase_word, "downcase to end of word (M-l)");
-    cmd("capitalize_word", cmd_capitalize_word,
-        "capitalize to end of word (M-c)");
+    cmd("capitalize_word", cmd_capitalize_word, "capitalize to end of word (M-c)");
     cmd("transpose_chars", cmd_transpose_chars, "swap chars around cursor");
     cmd("transpose_words", cmd_transpose_words, "drag word over the next");
-    cmd("swap_anchor", cmd_swap_anchor,
-        "swap selection anchor and cursor (visual o)");
-    cmd("replace_char", cmd_replace_char,
-        "replace char(s) under cursor/selection");
+    cmd("swap_anchor", cmd_swap_anchor, "swap selection anchor and cursor (visual o)");
+    cmd("replace_char", cmd_replace_char, "replace char(s) under cursor/selection");
     cmd("center", cmd_center, "center current line on screen");
     cmd("scrollup", cmd_scrollup, "scroll up half a page");
     cmd("scrolldown", cmd_scrolldown, "scroll down half a page");
@@ -492,11 +478,9 @@ static void register_commands(void) {
         "pos <char-offset> | <byte-offset>b — jump to absolute position (UTF-8 "
         "aware)");
     cmd("modeless", cmd_modeless, "modeless on|off|toggle");
-    cmd("ftmap", cmd_ftmap,
-        "map extension/basename to filetype (session only)");
+    cmd("ftmap", cmd_ftmap, "map extension/basename to filetype (session only)");
     cmd("vt-demo", cmd_vt_demo, "toggle demo EOL virtual text on current line");
-    cmd("vt-demo-block", cmd_vt_demo_block,
-        "toggle demo BLOCK_BELOW rows (use | as row separator)");
+    cmd("vt-demo-block", cmd_vt_demo_block, "toggle demo BLOCK_BELOW rows (use | as row separator)");
 }
 
 static void register_hooks(void) {

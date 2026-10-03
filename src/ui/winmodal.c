@@ -56,16 +56,14 @@ Window *winmodal_create(int x, int y, int width, int height) {
     return modal;
 }
 
-Window *winmodal_create_anchored(int anchor_x, int anchor_y, int width,
-                                 int height, WModalAnchor prefer) {
+Window *winmodal_create_anchored(int anchor_x, int anchor_y, int width, int height, WModalAnchor prefer) {
     /* win_draw_modal_border paints OUTSIDE the modal's rectangle (at
      * top-1 / bottom+1), so leave one extra row between the anchor and
      * the content — otherwise the border overwrites the anchor row,
      * i.e. the very line the user is typing on. */
     int below_y = anchor_y + 2;
-    int space_below =
-        E.screen_rows - below_y + 1; /* rows from below_y inclusive */
-    int space_above = anchor_y - 2;  /* rows above anchor_y, sans border */
+    int space_below = E.screen_rows - below_y + 1; /* rows from below_y inclusive */
+    int space_above = anchor_y - 2;                /* rows above anchor_y, sans border */
 
     int place_below;
     if (prefer == WMODAL_ABOVE) {
@@ -156,9 +154,7 @@ void winmodal_destroy(Window *modal) {
     free(modal);
 }
 
-int winmodal_is_shown(void) {
-    return E.modal_window != NULL && E.modal_window->visible;
-}
+int winmodal_is_shown(void) { return E.modal_window != NULL && E.modal_window->visible; }
 
 Window *winmodal_current(void) {
     if (E.modal_window && E.modal_window->visible)
@@ -226,8 +222,7 @@ void winmodal_to_layout(Window *modal) {
     /* Find the window in E.windows that was detached (visible=0) */
     /* and restore it with the modal's state */
     for (int i = 0; i < (int)arrlen(E.windows); i++) {
-        if (!E.windows[i].visible &&
-            E.windows[i].buffer_index == modal->buffer_index) {
+        if (!E.windows[i].visible && E.windows[i].buffer_index == modal->buffer_index) {
             /* Restore window state from modal */
             E.windows[i].cursor = modal->cursor;
             E.windows[i].row_offset = modal->row_offset;

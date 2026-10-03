@@ -93,15 +93,13 @@ void cmd_list_commands(const char *args) {
     if (picker_invoke("commands", args))
         return;
     /* No picker installed — just report how many we have. */
-    ed_set_status_message("commands: %td registered (no picker installed)",
-                          arrlen(commands));
+    ed_set_status_message("commands: %td registered (no picker installed)", arrlen(commands));
 }
 
 void cmd_list_keybinds(const char *args) {
     if (picker_invoke("keybinds", args))
         return;
-    ed_set_status_message("keybinds: %d registered (no picker installed)",
-                          keybind_get_count());
+    ed_set_status_message("keybinds: %d registered (no picker installed)", keybind_get_count());
 }
 
 void cmd_echo(const char *args) {
@@ -134,8 +132,7 @@ void cmd_history(const char *args) {
         const char *line = hist_get(&E.history, i);
         if (!line)
             continue;
-        int wrote = snprintf(buf + off, (int)sizeof(buf) - off,
-                             i == 0 ? "%s" : "\n%s", line);
+        int wrote = snprintf(buf + off, (int)sizeof(buf) - off, i == 0 ? "%s" : "\n%s", line);
         if (wrote < 0)
             break;
         off += wrote;
@@ -152,17 +149,14 @@ void cmd_registers(const char *args) {
     (void)args;
     char out[256];
     int off = 0;
-    const char regs_list[] = {'"', '0', '1', '2', '3', '4',
-                              '5', '6', '7', '8', '9', ':'};
+    const char regs_list[] = {'"', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ':'};
 
     for (size_t i = 0; i < sizeof(regs_list); i++) {
         const StrBuf *s = regs_get(regs_list[i]);
         if (!s)
             continue;
-        int wrote =
-            snprintf(out + off, (int)sizeof(out) - off,
-                     i == 0 ? "%c %.*s" : "\n%c %.*s", regs_list[i],
-                     (int)(s->len > 40 ? 40 : s->len), s->data ? s->data : "");
+        int wrote = snprintf(out + off, (int)sizeof(out) - off, i == 0 ? "%c %.*s" : "\n%c %.*s", regs_list[i], (int)(s->len > 40 ? 40 : s->len),
+                             s->data ? s->data : "");
         if (wrote < 0)
             break;
         off += wrote;
@@ -175,9 +169,7 @@ void cmd_registers(const char *args) {
         const StrBuf *s = regs_get(c);
         if (!s || s->len == 0)
             continue;
-        int wrote =
-            snprintf(out + off, (int)sizeof(out) - off, "\n%c %.*s", c,
-                     (int)(s->len > 40 ? 40 : s->len), s->data ? s->data : "");
+        int wrote = snprintf(out + off, (int)sizeof(out) - off, "\n%c %.*s", c, (int)(s->len > 40 ? 40 : s->len), s->data ? s->data : "");
         if (wrote < 0)
             break;
         off += wrote;
@@ -307,11 +299,7 @@ void cmd_ln(const char *args) {
         E.show_line_numbers = 0;
         E.relative_line_numbers = 0;
     }
-    ed_set_status_message(
-        "Line numbers: %s",
-        !E.show_line_numbers
-            ? "off"
-            : (E.relative_line_numbers ? "relative" : "absolute"));
+    ed_set_status_message("Line numbers: %s", !E.show_line_numbers ? "off" : (E.relative_line_numbers ? "relative" : "absolute"));
 }
 
 void cmd_rln(const char *args) {
@@ -323,8 +311,7 @@ void cmd_rln(const char *args) {
     } else {
         E.relative_line_numbers = 0;
     }
-    ed_set_status_message("Relative line numbers: %s",
-                          E.relative_line_numbers ? "on" : "off");
+    ed_set_status_message("Relative line numbers: %s", E.relative_line_numbers ? "on" : "off");
 }
 
 void cmd_wrap(const char *args) {
@@ -366,8 +353,7 @@ void cmd_new_line(const char *args) {
         win->cursor.y = 0;
         win->cursor.x = 0;
     } else {
-        Row *row =
-            (win->cursor.y < buf->num_rows) ? &buf->rows[win->cursor.y] : NULL;
+        Row *row = (win->cursor.y < buf->num_rows) ? &buf->rows[win->cursor.y] : NULL;
         win->cursor.x = row ? (int)row->chars.len : 0;
     }
     /* Enter insert mode before the newline so MODE_INSERT char hooks
@@ -466,8 +452,7 @@ void cmd_fold_new(const char *args) {
     /* Add fold region */
     fold_add_region(&buf->folds, start_line, end_line);
 
-    ed_set_status_message("Fold created: lines %d-%d", start_line + 1,
-                          end_line + 1);
+    ed_set_status_message("Fold created: lines %d-%d", start_line + 1, end_line + 1);
 }
 
 /* Remove fold at line: :foldrm <line> */
@@ -555,9 +540,7 @@ void cmd_fold_toggle(const char *args) {
         int idx = fold_find_at_line(&buf->folds, line);
         if (idx >= 0) {
             bool collapsed = buf->folds.regions[idx].is_collapsed;
-            ed_set_status_message("Fold %s at line %d",
-                                  collapsed ? "collapsed" : "expanded",
-                                  line + 1);
+            ed_set_status_message("Fold %s at line %d", collapsed ? "collapsed" : "expanded", line + 1);
         }
     } else {
         ed_set_status_message("foldtoggle: no fold at line %d", line + 1);
@@ -576,8 +559,7 @@ static const char *foldmethod_list_str(void) {
         const char *name = fold_method_name_at(i);
         if (!name)
             continue;
-        int written = snprintf(buf + off, sizeof(buf) - off, "%s%s",
-                               off ? ", " : "", name);
+        int written = snprintf(buf + off, sizeof(buf) - off, "%s%s", off ? ", " : "", name);
         if (written < 0 || (size_t)written >= sizeof(buf) - off)
             break;
         off += (size_t)written;
@@ -593,14 +575,12 @@ void cmd_foldmethod(const char *args) {
     }
 
     if (!args || !*args) {
-        ed_set_status_message("foldmethod=%s",
-                              buf->fold_method ? buf->fold_method : "(none)");
+        ed_set_status_message("foldmethod=%s", buf->fold_method ? buf->fold_method : "(none)");
         return;
     }
 
     if (!fold_method_lookup(args)) {
-        ed_set_status_message("foldmethod: unknown method '%s' (%s)", args,
-                              foldmethod_list_str());
+        ed_set_status_message("foldmethod: unknown method '%s' (%s)", args, foldmethod_list_str());
         return;
     }
 
@@ -623,8 +603,7 @@ void cmd_foldupdate(const char *args) {
         return;
     }
     fold_apply_method(buf, buf->fold_method);
-    ed_set_status_message("Folds updated using %s method",
-                          buf->fold_method ? buf->fold_method : "(none)");
+    ed_set_status_message("Folds updated using %s method", buf->fold_method ? buf->fold_method : "(none)");
 }
 
 void cmd_fold_open(const char *args) {

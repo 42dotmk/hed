@@ -70,15 +70,9 @@ void ed_set_mode(EditorMode new_mode) {
      * defer past MODE_COMMAND so a colon-command (e.g. :shell foo >%v)
      * can still see the selection. Cleanup fires when command mode
      * itself exits. */
-    int leaving_visual =
-        (old_mode == MODE_VISUAL || old_mode == MODE_VISUAL_LINE ||
-         old_mode == MODE_VISUAL_BLOCK);
-    int entering_visual =
-        (new_mode == MODE_VISUAL || new_mode == MODE_VISUAL_LINE ||
-         new_mode == MODE_VISUAL_BLOCK);
-    int should_clear =
-        (leaving_visual && !entering_visual && new_mode != MODE_COMMAND) ||
-        (old_mode == MODE_COMMAND && !entering_visual);
+    int leaving_visual = (old_mode == MODE_VISUAL || old_mode == MODE_VISUAL_LINE || old_mode == MODE_VISUAL_BLOCK);
+    int entering_visual = (new_mode == MODE_VISUAL || new_mode == MODE_VISUAL_LINE || new_mode == MODE_VISUAL_BLOCK);
+    int should_clear = (leaving_visual && !entering_visual && new_mode != MODE_COMMAND) || (old_mode == MODE_COMMAND && !entering_visual);
     if (should_clear) {
         Window *win = window_cur();
         if (win) {
@@ -137,9 +131,7 @@ int ed_read_key(void) {
      * exhausted yield ESC so a handler reading more keys here than it did
      * at the active cursor cancels cleanly instead of blocking. */
     if (ed_key_replay_active) {
-        key = (ed_key_replay_pos < ed_key_replay_len)
-                  ? ed_key_replay_buf[ed_key_replay_pos++]
-                  : '\x1b';
+        key = (ed_key_replay_pos < ed_key_replay_len) ? ed_key_replay_buf[ed_key_replay_pos++] : '\x1b';
         if (ed_key_capture_active && ed_key_capture_len < ED_KEY_REPLAY_MAX)
             ed_key_capture_buf[ed_key_capture_len++] = key;
         return key;
@@ -157,8 +149,7 @@ int ed_read_key(void) {
     /* KEY_MOUSE is never captured: its payload lives in a single
      * static MouseEvent, so a replayed sentinel would dereference a
      * stale (or different) event. */
-    if (ed_key_capture_active && ed_key_capture_len < ED_KEY_REPLAY_MAX &&
-        key != KEY_MOUSE)
+    if (ed_key_capture_active && ed_key_capture_len < ED_KEY_REPLAY_MAX && key != KEY_MOUSE)
         ed_key_capture_buf[ed_key_capture_len++] = key;
 
     /* Announce real keypresses (only — replayed macro/multicursor
@@ -367,8 +358,7 @@ void ed_process_keypress(void) {
         win = window_cur();
         Buffer *buf = buf_cur();
         if (buf && win && (win->cursor.x != old_x || win->cursor.y != old_y)) {
-            HookCursorEvent ev = {buf, old_x, old_y, win->cursor.x,
-                                  win->cursor.y};
+            HookCursorEvent ev = {buf, old_x, old_y, win->cursor.x, win->cursor.y};
             hook_fire_cursor(HOOK_CURSOR_MOVE, &ev);
         }
         return;

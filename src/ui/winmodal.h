@@ -38,8 +38,7 @@ typedef enum {
  * just below or above the anchor row depending on `prefer` and available
  * space. `x` is clamped to keep the modal on screen; `height` may be
  * shrunk to fit. */
-Window *winmodal_create_anchored(int anchor_x, int anchor_y, int width,
-                                 int height, WModalAnchor prefer);
+Window *winmodal_create_anchored(int anchor_x, int anchor_y, int width, int height, WModalAnchor prefer);
 
 /**
  * Show a modal window

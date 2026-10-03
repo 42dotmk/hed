@@ -31,8 +31,7 @@ void lsp_request_definition(Buffer *buf, int line, int col);
  * CodeActionKind such as "source.organizeImports") filters server-
  * side; with a filter a single result is applied without a picker,
  * otherwise the actions are offered through picker_list. */
-void lsp_request_code_action(Buffer *buf, int sl, int sc, int el, int ec,
-                             const char *only);
+void lsp_request_code_action(Buffer *buf, int sl, int sc, int el, int ec, const char *only);
 /* Rename the symbol at (line, col) to `new_name` across the workspace;
  * the resulting WorkspaceEdit is applied to every affected buffer. */
 void lsp_request_rename(Buffer *buf, int line, int col, const char *new_name);
@@ -60,8 +59,7 @@ void lsp_completion_source_register(void);
  *   lsp_cmd_connect("c", "tcp", "127.0.0.1:9090", NULL)
  *   :lsp_connect c tcp 127.0.0.1:9090
  */
-int lsp_cmd_connect(const char *lang, const char *to_addr,
-                    const char *from_addr, const char *root_uri);
+int lsp_cmd_connect(const char *lang, const char *to_addr, const char *from_addr, const char *root_uri);
 
 /* Spawn a server from the registry in plugins/lsp/lsp_servers.c.
  *   :lsp_start c
