@@ -105,6 +105,12 @@ void cmd_lsp_hover(const char *args) {
     lsp_request_hover(buf, buf->cursor->y, buf->cursor->x);
 }
 
+/* :lsp_hover_close */
+void cmd_lsp_hover_close(const char *args) {
+    (void)args;
+    lsp_hover_close();
+}
+
 /* :lsp_definition */
 void cmd_lsp_definition(const char *args) {
     (void)args;

@@ -385,31 +385,37 @@ void cmd_new_line_above(const char *args) {
 void cmd_modal_from_current(const char *args) {
     (void)args;
 
-    /* Convert current window to modal */
     Window *modal = winmodal_from_current();
     if (!modal) {
         ed_set_status_message("Failed to create modal from current window");
         return;
     }
-
-    /* Show the modal */
-    winmodal_show(modal);
+    winmodal_show_interactive(modal);
     ed_set_status_message("Window converted to modal");
 }
 
 void cmd_modal_to_layout(const char *args) {
     (void)args;
 
-    /* Check if a modal is shown */
+    /* Only a focused modal: a nofocus popup (completion menu) is not
+     * a window the user is in. */
     Window *modal = winmodal_current();
-    if (!modal) {
+    if (!modal || !modal->focus) {
         ed_set_status_message("No modal window is currently shown");
         return;
     }
-
-    /* Convert modal back to layout */
     winmodal_to_layout(modal);
     ed_set_status_message("Modal converted back to normal window");
+}
+
+/* :modal_toggle — modal -> split when a modal has focus, else the
+ * current window -> modal. */
+void cmd_modal_toggle(const char *args) {
+    Window *modal = winmodal_current();
+    if (modal && modal->focus)
+        cmd_modal_to_layout(args);
+    else
+        cmd_modal_from_current(args);
 }
 
 /* Create a new fold region: :foldnew <start> <end> */

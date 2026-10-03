@@ -292,7 +292,17 @@ void windows_focus_down(void) {
 
 void windows_close_current(void) {
     if (winmodal_is_shown()) {
-        winmodal_destroy(winmodal_current());
+        Window *modal = winmodal_current();
+        int idx = modal->focus ? modal->buffer_index : -1;
+        winmodal_destroy(modal);
+        /* An unnamed buffer that lived only in the modal (a popup) has
+         * no window to come back to; buf_close keeps it if modified. */
+        if (BOUNDS_CHECK(idx, arrlen(E.buffers)) && !E.buffers[idx].filename) {
+            for (int i = 0; i < (int)arrlen(E.windows); i++)
+                if (E.windows[i].buffer_index == idx)
+                    return;
+            buf_close(idx);
+        }
         return;
     }
     if (arrlen(E.windows) <= 1) {

@@ -287,6 +287,7 @@ Defined in `src/config.h` (defaults) and extendable from
 <space>tk       keymap-toggle
 <space>ws/wv    split / vsplit
 <space>wo       close other windows
+<space>wm       window ↔ modal (:modal_toggle)
 <space>ww/h/j/k/l   focus next / left / down / up / right
 <space>jb/jf    jump back / forward
 <space>fh/fj    history / jump-list fzf
@@ -328,6 +329,10 @@ See `plugins/vscode_keybinds/README.md`.
 :w / :q / :wq        write / quit / write-quit
 :bn / :bp / :ls      buffer next / prev / list
 :split / :vsplit     window splits
+:modal / :unmodal / :modal_toggle
+                     float the current window as a modal / move the
+                     focused modal (e.g. the LSP hover popup) into a
+                     split / whichever applies
 :goto <line>         jump to line N
 :goto <motion> [n]   plain motion: apply a text object N times (drops
                      any active selection); word-name aliases exist —

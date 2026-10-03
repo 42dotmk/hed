@@ -146,6 +146,7 @@ static void config_load_defaults(void) {
     cmapn(" wo", "wonly", "close other windows");
     cmapn(" wv", "vsplit", "split vertical");
     cmapn(" ww", "wfocus", "cycle window focus");
+    cmapn(" wm", "modal_toggle", "toggle window <-> modal");
     cmapn(" wh", "wh", "focus left");
     cmapn(" wj", "wj", "focus down");
     cmapn(" wk", "wk", "focus up");

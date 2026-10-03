@@ -25,7 +25,7 @@ to the built-in buffer-word/path sources.
 | `:lsp_disconnect <lang>` | shutdown/exit handshake, then tear down |
 | `:lsp_toggle [lang]` | Stop the server for the language (default: current filetype) if running, else start it (`<space>cl`) |
 | `:lsp_status` | Per-server state on the status line |
-| `:lsp_hover` | Hover popup for the symbol under the cursor (`K`) |
+| `:lsp_hover` | Hover popup for the symbol under the cursor (`K`). The popup is a normal read-only buffer: every motion, search and yank works in it, `q` / `<Esc>` close it, `<space>wm` (`:unmodal`) moves it into a split |
 | `:lsp_definition` | Jump to the definition under the cursor |
 | `:lsp_diagnostics` | Dump stored diagnostics into the quickfix list |
 | `:lsp_code_action [kind]` | Pick and run a code action for the cursor or visual selection (`<space>ca`). With a kind filter a lone match runs without asking |
@@ -137,8 +137,7 @@ notification before an escalating SIGTERM/SIGKILL reap.
 - `lsp_edit.c` — UTF-16 conversion, URI → buffer lookup, and the
   `TextEdit[]` / `WorkspaceEdit` applier (undo-grouped, bottom-up).
 - `cmd_lsp.c` — the user-facing `:lsp_*` command thunks.
-- `lsp_hooks.c` — buffer open/close/save + mode-change sync hooks and
-  hover-popup keys.
+- `lsp_hooks.c` — buffer open/close/save + mode-change sync hooks.
 - `lsp_servers.c` — the spawn registry (argv + root markers per lang).
 - `json_helpers.c` + `cjson/` — JSON decode helpers (vendored cJSON).
 - JSON-RPC framing/envelopes are shared: `plugins/jsonrpc/`.

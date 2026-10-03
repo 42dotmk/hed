@@ -971,20 +971,6 @@ static void win_draw_modal_border(Abuf *ab, Window *win) {
     for (int i = 0; i < width; i++)
         ab_append_str(ab, "─");
     ab_append_str(ab, "┘");
-
-    /* Draw bottom label from buf->title if set */
-    if (win->buffer_index >= 0 && win->buffer_index < (int)arrlen(E.buffers)) {
-        Buffer *buf = &E.buffers[win->buffer_index];
-        if (buf->title) {
-            int label_len = (int)strlen(buf->title);
-            if (label_len > width - 4)
-                label_len = width - 4;
-            ansi_move(ab, top + height, left + 2);
-            ab_append_str(ab, "[ ");
-            ab_append(ab, buf->title, (size_t)label_len);
-            ab_append_str(ab, " ]");
-        }
-    }
 }
 
 void ed_render_frame(void) {

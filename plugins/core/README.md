@@ -38,7 +38,8 @@ unavailable.
 
 `:split` `:vsplit` `:wfocus` `:wclose` `:wonly` `:new`
 `:wh` `:wj` `:wk` `:wl` (focus left/down/up/right)
-`:modal` `:unmodal` (convert current window to/from a floating modal)
+`:modal` `:unmodal` `:modal_toggle` (float the current window as a modal /
+move the focused modal into a split / whichever applies — `<space>wm`)
 
 ## Folds
 

@@ -29,6 +29,13 @@ static int lsp_plugin_init(void) {
     cmd("lsp_status", cmd_lsp_status, "show LSP server status");
     cmd("lsp_autostart", cmd_lsp_autostart, "auto-start servers on buffer open (default off)");
     cmd("lsp_hover", cmd_lsp_hover, "LSP hover info");
+    cmd("lsp_hover_close", cmd_lsp_hover_close, "close the hover popup");
+    /* Insert-mode twins keep q / <Esc> working under the modeless
+     * keymaps; the buffer is read-only, so nothing is lost. */
+    cmapn_ft(LSP_HOVER_FT, "q", "lsp_hover_close", "close hover");
+    cmapn_ft(LSP_HOVER_FT, "<Esc>", "lsp_hover_close", "close hover");
+    cmapi_ft(LSP_HOVER_FT, "q", "lsp_hover_close", "close hover");
+    cmapi_ft(LSP_HOVER_FT, "<Esc>", "lsp_hover_close", "close hover");
     cmd("lsp_definition", cmd_lsp_definition, "LSP goto definition");
     cmd("lsp_diagnostics", cmd_lsp_diagnostics, "list LSP diagnostics in quickfix");
     cmd("lsp_code_action", cmd_lsp_code_action, "pick a code action for the cursor/selection ([kind] filters)");

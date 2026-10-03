@@ -26,6 +26,10 @@ void lsp_sync_document(Buffer *buf);
 void lsp_request_hover(Buffer *buf, int line, int col);
 void lsp_request_definition(Buffer *buf, int line, int col);
 
+/* Filetype of the hover popup's buffer — what its keybinds scope on. */
+#define LSP_HOVER_FT "lsp-hover"
+void lsp_hover_close(void);
+
 /* Code actions for the range [sl:sc, el:ec] (a point when equal). The
  * matching diagnostics go along as context. `only` (NULL or a
  * CodeActionKind such as "source.organizeImports") filters server-

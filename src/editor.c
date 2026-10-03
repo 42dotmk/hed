@@ -371,8 +371,8 @@ void ed_process_keypress(void) {
     {
         Buffer *buf = buf_cur();
         Window *win = window_cur();
-        if (buf && win && !win->is_modal) {
-            buf_cursors_bind_window(buf, win);
+        if (buf && win) {
+            buf_cursors_bind_window(buf, win); /* no-op for a modal */
             buf_cursor_sync_from_window(buf);
         }
     }

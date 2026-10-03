@@ -1,5 +1,6 @@
 #include "ui/winmodal.h"
 #include "editor.h"
+#include "lib/safe_string.h"
 #include <stdlib.h>
 
 Window *winmodal_create(int x, int y, int width, int height) {
@@ -128,16 +129,33 @@ void winmodal_show_nofocus(Window *modal) {
     E.modal_window = modal;
 }
 
+void winmodal_show_interactive(Window *modal) {
+    if (!modal || !modal->is_modal)
+        return;
+    winmodal_show(modal);
+    if (BOUNDS_CHECK(modal->buffer_index, arrlen(E.buffers)))
+        E.current_buffer = modal->buffer_index;
+}
+
 void winmodal_hide(Window *modal) {
     if (!modal || !modal->is_modal)
         return;
 
+    int had_focus = modal->visible && modal->focus;
     modal->visible = 0;
     modal->focus = 0;
 
     /* Clear the global modal reference if this was the current modal */
     if (E.modal_window == modal) {
         E.modal_window = NULL;
+    }
+
+    /* An interactive modal made its buffer current; the layout window
+     * that regains focus takes the current buffer back. */
+    if (had_focus && E.current_buffer == modal->buffer_index && arrlen(E.windows) > 0) {
+        int idx = E.windows[E.current_window].buffer_index;
+        if (BOUNDS_CHECK(idx, arrlen(E.buffers)))
+            E.current_buffer = idx;
     }
 }
 
@@ -163,19 +181,15 @@ Window *winmodal_current(void) {
 }
 
 Window *winmodal_from_current(void) {
-    /* Get the current window from layout */
-    if (arrlen(E.windows) == 0)
+    if (arrlen(E.windows) == 0 || winmodal_is_shown())
         return NULL;
 
-    Window *current = &E.windows[E.current_window];
-
-    /* Create a new modal with the window's content */
     Window *modal = malloc(sizeof(Window));
     if (!modal)
         return NULL;
 
     /* Copy all window state */
-    *modal = *current;
+    *modal = E.windows[E.current_window];
     modal->id = 0; /* modals carry no per-(buffer,window) cursor set */
 
     /* Resize modal to half screen size and center it */
@@ -201,49 +215,41 @@ Window *winmodal_from_current(void) {
 
     /* Mark as modal */
     modal->is_modal = 1;
+    modal->is_quickfix = 0;
     modal->visible = 0; /* Hidden by default, caller should show it */
     modal->focus = 0;
 
-    /* Hide the original window in the layout by marking it as detached */
-    current->visible = 0;
+    /* The buffer moves into the modal, so its layout window goes away —
+     * except the last one: the layout always keeps a window. */
+    if (arrlen(E.windows) > 1)
+        windows_close_current();
 
     return modal;
 }
 
 void winmodal_to_layout(Window *modal) {
-    if (!modal || !modal->is_modal)
+    if (!modal || !modal->is_modal || arrlen(E.windows) == 0)
         return;
 
-    /* Hide the modal first */
-    if (modal->visible) {
-        winmodal_hide(modal);
+    Window state = *modal;
+    winmodal_destroy(modal);
+    if (!BOUNDS_CHECK(state.buffer_index, arrlen(E.buffers)))
+        return;
+
+    /* A modal made from the only window left that window showing the
+     * buffer — reuse it. Anything else gets a split of its own. */
+    if (E.windows[E.current_window].buffer_index != state.buffer_index) {
+        windows_split_horizontal();
+        win_attach_buf(&E.windows[E.current_window], &E.buffers[state.buffer_index]);
     }
 
-    /* Find the window in E.windows that was detached (visible=0) */
-    /* and restore it with the modal's state */
-    for (int i = 0; i < (int)arrlen(E.windows); i++) {
-        if (!E.windows[i].visible && E.windows[i].buffer_index == modal->buffer_index) {
-            /* Restore window state from modal */
-            E.windows[i].cursor = modal->cursor;
-            E.windows[i].row_offset = modal->row_offset;
-            E.windows[i].col_offset = modal->col_offset;
-            E.windows[i].wrap = modal->wrap;
-            E.windows[i].sel = modal->sel;
-            E.windows[i].gutter_mode = modal->gutter_mode;
-            E.windows[i].gutter_fixed_width = modal->gutter_fixed_width;
-
-            /* Mark as visible again */
-            E.windows[i].visible = 1;
-            E.windows[i].is_modal = 0;
-
-            /* Make it the current window */
-            E.current_window = i;
-            E.windows[i].focus = 1;
-
-            break;
-        }
-    }
-
-    /* Destroy the modal */
-    free(modal);
+    Window *win = &E.windows[E.current_window];
+    win->cursor = state.cursor;
+    win->row_offset = state.row_offset;
+    win->col_offset = state.col_offset;
+    win->wrap = state.wrap;
+    win->sel = state.sel;
+    win->gutter_mode = state.gutter_mode;
+    win->gutter_fixed_width = state.gutter_fixed_width;
+    E.current_buffer = state.buffer_index;
 }

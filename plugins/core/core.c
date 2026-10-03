@@ -399,6 +399,7 @@ static void register_commands(void) {
     cmd("wshrinkheight", cmd_wshrinkheight, "shrink window height by N (default 5)");
     cmd("modal", cmd_modal_from_current, "convert current window to modal");
     cmd("unmodal", cmd_modal_to_layout, "convert modal back to normal window");
+    cmd("modal_toggle", cmd_modal_toggle, "toggle window <-> modal");
     cmd("foldnew", cmd_fold_new, "create fold region");
     cmd("foldrm", cmd_fold_rm, "remove fold at line");
     cmd("foldtoggle", cmd_fold_toggle, "toggle fold at line");

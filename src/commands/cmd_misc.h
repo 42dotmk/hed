@@ -21,6 +21,7 @@ void cmd_wrap(const char *args);
 void cmd_wrapdefault(const char *args);
 void cmd_modal_from_current(const char *args);
 void cmd_modal_to_layout(const char *args);
+void cmd_modal_toggle(const char *args);
 void cmd_fold_new(const char *args);
 void cmd_fold_rm(const char *args);
 void cmd_fold_toggle(const char *args);

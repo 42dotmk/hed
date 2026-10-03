@@ -53,6 +53,12 @@ void winmodal_show(Window *modal);
  * so normal editing continues underneath (completion menu style). */
 void winmodal_show_nofocus(Window *modal);
 
+/* Show a modal the user drives with the normal keymap: focused like
+ * winmodal_show, and its buffer becomes the current buffer, so
+ * motions, search, yank and `:` commands act on the modal's text.
+ * winmodal_hide hands the current buffer back to the layout. */
+void winmodal_show_interactive(Window *modal);
+
 /**
  * Hide a modal window
  * Hides the modal and restores input to other windows
@@ -85,15 +91,17 @@ Window *winmodal_current(void);
 
 /**
  * Convert the current window from layout to a modal
- * Removes the window from the layout tree and creates a centered modal
+ * Creates a centered modal on the window's buffer and closes the
+ * window (the last window stays, showing the buffer underneath)
  *
- * @return Pointer to the new modal, or NULL on failure
+ * @return Pointer to the new modal (not yet shown), or NULL on failure
  */
 Window *winmodal_from_current(void);
 
 /**
  * Convert a modal back to a normal window in the layout
- * Restores the window state and adds it back to the layout
+ * Destroys the modal and shows its buffer in a new split, carrying
+ * the cursor, scroll and selection over
  *
  * @param modal The modal window to convert back
  */

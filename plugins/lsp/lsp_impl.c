@@ -452,8 +452,31 @@ static void strip_markdown_inline(char *s) {
     *w = '\0';
 }
 
+static int lsp_is_hover_buf(int idx) {
+    if (!BOUNDS_CHECK(idx, arrlen(E.buffers)))
+        return 0;
+    const char *ft = E.buffers[idx].filetype;
+    return ft && strcmp(ft, LSP_HOVER_FT) == 0;
+}
+
+/* :lsp_hover_close — close the hover buffer under the cursor: the
+ * popup, or the split :unmodal moved it into. */
+void lsp_hover_close(void) {
+    int idx = E.current_buffer;
+    if (!lsp_is_hover_buf(idx))
+        return;
+    Window *modal = winmodal_current();
+    int in_modal = modal && modal->focus && modal->buffer_index == idx;
+    ed_set_mode(MODE_NORMAL); /* a selection dies with its window */
+    buf_special_close(idx);
+    if (!in_modal && arrlen(E.windows) > 1)
+        windows_close_current();
+}
+
 /* Create a read-only popup modal from multi-line text and show it.
- * Dismiss with q or <Esc> (handled in ed_process_keypress). */
+ * The popup is an ordinary focused buffer: the normal keymap moves,
+ * searches and yanks in it, q / <Esc> close it (filetype keybinds in
+ * lsp.c) and :unmodal moves it into a split. */
 static void lsp_show_popup(const char *title, const char *text) {
     if (!text || !*text) {
         ed_set_status_message("LSP: (empty response)");
@@ -506,8 +529,13 @@ static void lsp_show_popup(const char *title, const char *text) {
         return;
     }
 
-    /* Scratch buffer — no filename (no top title), title = src label */
-    BufSpecial spec = {.title = src_label[0] ? src_label : NULL, .readonly = 1};
+    /* A response to an earlier request may still be on screen. */
+    Window *old = winmodal_current();
+    if (old && lsp_is_hover_buf(old->buffer_index))
+        buf_special_close(old->buffer_index);
+
+    /* Scratch buffer; the src label names it in the status bar. */
+    BufSpecial spec = {.title = src_label[0] ? src_label : "hover", .filetype = LSP_HOVER_FT, .readonly = 1};
     int buf_idx = buf_special_get(&spec, NULL);
     if (buf_idx < 0)
         return;
@@ -551,8 +579,8 @@ static void lsp_show_popup(const char *title, const char *text) {
     Window *modal = buf_special_show_modal(buf_idx, -1, -1);
     if (!modal)
         return;
-    lsp_popup_track(modal);
-    ed_set_status_message("q/<Esc> close  j/k scroll");
+    winmodal_show_interactive(modal);
+    ed_set_status_message("q/<Esc> close  :unmodal to a split");
 }
 
 /* ----- completion ------------------------------------------------- */
