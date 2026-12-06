@@ -57,6 +57,7 @@ the current listing. `mailto:` URIs route to compose the same way.
 | `:mail-headers [on\|off\|toggle]` | Show every header of each message in the full view (fetched with `hml show --format=raw`), not only From/To/Cc/Subject/Date; turning it on leaves the chat view. Session-wide |
 | `:mail-attach [n\|all]` | Open attachment(s) of the message under the cursor (whole thread with `all`, or when that message has none) — single auto-opens; many → fzf multi-pick (Tab to select, `<C-a>` for all). `n` is the 1-based number shown in the `Attachments:` line |
 | `:mail-attach save [n\|all] [dir]` | Save attachment(s) instead of opening. `dir` defaults to `~/Downloads`; created if missing |
+| `:mail-attach-export [dir]` | Save every attachment of the message under the cursor (whole thread when that message has none) — no picker. `dir` defaults to `~/Downloads` |
 | `:mail-attach-add [path]` | Attach file(s) to the current compose buffer. With `path` (~ expanded) it is attached directly; without, an fzf multi-pick over project files (Tab to select) |
 
 Tag tokens without a leading `+`/`-` get `+` prefixed, so
@@ -87,11 +88,11 @@ Tag tokens without a leading `+`/`-` get `+` prefixed, so
 | `f` | Forward the message under the cursor (inline + its attachments) |
 | `F` | Forward the message under the cursor verbatim as a `.eml` attachment |
 | `a` | Open attachment(s) of the message under the cursor — auto if one, fzf multi-pick if many |
-| `A` | Save attachment(s) of the message under the cursor to `~/Downloads` (fzf multi-pick if many) |
+| `A` | Save every attachment of the message under the cursor to `~/Downloads` (`:mail-attach-export`, no picker) |
 | `o` | Open the message's HTML body in the system browser |
 | `c` | Toggle between the chat view and the full headers |
 | `C` | Toggle showing every header of each message (Received, Message-ID, List-*, Content-Type…) — the full view, with the block from `hml show --format=raw` |
-| `i` / `a` | Reply here: a box under the conversation |
+| `i` | Reply here: a box under the conversation |
 | `<C-c><C-c>` | Send what is in the box |
 | `<C-c><C-k>` | Discard it |
 | `<C-r>` | Re-read the thread — for one still growing while you read it |
@@ -364,9 +365,10 @@ multiple candidates, an fzf picker shows `[n] name` for each part —
 The numbers are thread-wide, so you can still bypass the picker by
 passing an explicit one (`:mail-attach 3`) from anywhere in the thread.
 
-`:mail-attach save [n] [dir]` (or `A` in a message buffer) goes
-through the same picker but writes the picked parts into `dir`
-(default `~/Downloads`, created if needed) instead of opening them.
+`:mail-attach save [n] [dir]` goes through the same picker but writes
+the picked parts into `dir` (default `~/Downloads`, created if needed)
+instead of opening them. `:mail-attach-export [dir]` (or `A` in a
+message buffer) skips the picker and saves every candidate.
 
 ## Source layout
 

@@ -150,9 +150,12 @@ void mail_open_html(void);
  *                 cursor (the whole thread's when it has none);
  *   MAIL_ATT_ALL → the whole thread's.
  *                 Either way: 1 attachment auto-acts; many → fzf
- *                 multi-select (Tab to pick multiple, <C-a> for all). */
+ *                 multi-select (Tab to pick multiple, <C-a> for all).
+ *   MAIL_ATT_EVERY → the same candidates as MAIL_ATT_CURSOR, all of
+ *                 them, no picker. */
 #define MAIL_ATT_CURSOR (-1)
 #define MAIL_ATT_ALL (-2)
+#define MAIL_ATT_EVERY (-3)
 void mail_attach_action(int att_no, const char *dest_dir);
 
 /* Extract the cached attachments of message `m` of the currently-viewed

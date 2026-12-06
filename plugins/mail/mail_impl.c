@@ -22,8 +22,7 @@
  * for it — headings, emphasis, fences, and through markdown's
  * injections whatever language a fenced block names. Weak, so a build
  * without that plugin simply shows the mail spans below. */
-extern int ts_buffer_load_language(Buffer *buf, const char *lang)
-    __attribute__((weak));
+extern int ts_buffer_load_language(Buffer *buf, const char *lang) __attribute__((weak));
 extern void ts_buffer_reparse(Buffer *buf) __attribute__((weak));
 
 /* Listing cap handed to `hml search --limit`. */
@@ -105,9 +104,7 @@ void mail_quote_cmd(const char *args) {
         }
         quote_reply = on;
     }
-    ed_set_status_message("mail: replies %s the message%s",
-                          mail_quoting() ? "quote" : "do not quote",
-                          quote_reply < 0 ? " (auto: follows the view)" : "");
+    ed_set_status_message("mail: replies %s the message%s", mail_quoting() ? "quote" : "do not quote", quote_reply < 0 ? " (auto: follows the view)" : "");
 }
 int mail_get_chat(void) { return chat_view; }
 
@@ -195,21 +192,15 @@ void mail_add_view(const char *name, const char *query) {
 /* Query helpers                                                       */
 /* ------------------------------------------------------------------ */
 
-void mail_set_query(const char *q) {
-    snprintf(base_query, sizeof(base_query), "%s", q && *q ? q : "*");
-}
+void mail_set_query(const char *q) { snprintf(base_query, sizeof(base_query), "%s", q && *q ? q : "*"); }
 
 const char *mail_get_query(void) { return base_query; }
 
-void mail_set_filter(const char *f) {
-    snprintf(filter_query, sizeof(filter_query), "%s", f ? f : "");
-}
+void mail_set_filter(const char *f) { snprintf(filter_query, sizeof(filter_query), "%s", f ? f : ""); }
 
 /* the query language's `*` is a match-all that can't be combined with AND, so
  * we treat it (and an empty string) as "no constraint" and skip it. */
-static int q_is_wild(const char *q) {
-    return !q || !q[0] || (q[0] == '*' && q[1] == '\0');
-}
+static int q_is_wild(const char *q) { return !q || !q[0] || (q[0] == '*' && q[1] == '\0'); }
 
 static void build_full_query(char *out, size_t sz) {
     out[0] = '\0';
@@ -218,8 +209,7 @@ static void build_full_query(char *out, size_t sz) {
     for (int i = 0; i < 3; i++) {
         if (q_is_wild(parts[i]))
             continue;
-        int w =
-            snprintf(out + n, sz - n, n == 0 ? "(%s)" : " AND (%s)", parts[i]);
+        int w = snprintf(out + n, sz - n, n == 0 ? "(%s)" : " AND (%s)", parts[i]);
         if (w < 0 || (size_t)w >= sz - n)
             break;
         n += w;
@@ -228,9 +218,7 @@ static void build_full_query(char *out, size_t sz) {
         snprintf(out, sz, "*");
 }
 
-void mail_set_mailbox(const char *q) {
-    snprintf(mailbox_query, sizeof(mailbox_query), "%s", q ? q : "");
-}
+void mail_set_mailbox(const char *q) { snprintf(mailbox_query, sizeof(mailbox_query), "%s", q ? q : ""); }
 
 const char *mail_get_mailbox(void) { return mailbox_query; }
 
@@ -238,9 +226,7 @@ const char *mail_get_mailbox(void) { return mailbox_query; }
 /* Mail dir + mailbox discovery                                        */
 /* ------------------------------------------------------------------ */
 
-void mail_set_dir(const char *dir) {
-    snprintf(mail_dir, sizeof(mail_dir), "%s", dir ? dir : "");
-}
+void mail_set_dir(const char *dir) { snprintf(mail_dir, sizeof(mail_dir), "%s", dir ? dir : ""); }
 
 static const char *resolve_mail_dir(void) {
     if (mail_dir[0])
@@ -271,9 +257,7 @@ static void mbox_add(const char *display, const char *query, MailboxKind k) {
     arrput(mailbox_entries, e);
 }
 
-static int cmp_str(const void *a, const void *b) {
-    return strcmp(*(const char *const *)a, *(const char *const *)b);
-}
+static int cmp_str(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }
 
 /* Sorted subdirectory names (excluding the "cur"/"new"/"tmp" maildir
  * innards) as an stb_ds array of strdup'd strings. */
@@ -287,8 +271,7 @@ static char **read_subdirs(const char *path) {
     while (fs_dir_next(d, &de)) {
         if (!de.is_dir)
             continue;
-        if (!strcmp(de.name, "cur") || !strcmp(de.name, "new") ||
-            !strcmp(de.name, "tmp"))
+        if (!strcmp(de.name, "cur") || !strcmp(de.name, "new") || !strcmp(de.name, "tmp"))
             continue;
         char *dup = strdup(de.name);
         if (dup)
@@ -315,8 +298,7 @@ static void free_names(char **names) {
 static void tags_scan(void) {
     char **tags = NULL;
     int ntags = 0;
-    term_cmd_capture("hml search --output=tags -- '*' 2>/dev/null", &tags,
-                     &ntags);
+    term_cmd_capture("hml search --output=tags -- '*' 2>/dev/null", &tags, &ntags);
     if (ntags <= 0) {
         term_cmd_free(tags, ntags);
         return;
@@ -439,10 +421,7 @@ static void mailboxes_scan(void) {
 /* Sync                                                                */
 /* ------------------------------------------------------------------ */
 
-void mail_set_sync_cmd(const char *cmd) {
-    snprintf(sync_cmd, sizeof(sync_cmd), "%s",
-             (cmd && *cmd) ? cmd : "hml recv");
-}
+void mail_set_sync_cmd(const char *cmd) { snprintf(sync_cmd, sizeof(sync_cmd), "%s", (cmd && *cmd) ? cmd : "hml recv"); }
 
 /* :mail-sync runs `<sync_cmd> && hml new` in a background child so
  * the editor stays responsive; the list refreshes when it exits. */
@@ -472,8 +451,7 @@ static void sync_on_readable(int fd, void *ud) {
         mail_open_list();
         ed_set_status_message("mail: sync complete");
     } else if (WIFEXITED(st)) {
-        ed_set_status_message("mail: sync (%s) exited with status %d", sync_cmd,
-                              WEXITSTATUS(st));
+        ed_set_status_message("mail: sync (%s) exited with status %d", sync_cmd, WEXITSTATUS(st));
     } else {
         ed_set_status_message("mail: sync (%s) failed", sync_cmd);
     }
@@ -552,8 +530,7 @@ static int parse_list_spans(const char *raw, int len, MailSpan *sp, int max) {
             int end = (int)(close - raw) + 2; /* include '] ' */
             if (end > len)
                 end = len;
-            sp[n++] =
-                (MailSpan){pos, end, unread ? MC_UNREAD_COUNT : MC_READ_COUNT};
+            sp[n++] = (MailSpan){pos, end, unread ? MC_UNREAD_COUNT : MC_READ_COUNT};
             pos = end;
         }
     }
@@ -562,8 +539,7 @@ static int parse_list_spans(const char *raw, int len, MailSpan *sp, int max) {
     const char *semi = memchr(raw + pos, ';', (size_t)(len - pos));
     if (semi && n < max) {
         int end = (int)(semi - raw) + 1;
-        sp[n++] =
-            (MailSpan){pos, end, unread ? MC_UNREAD_SENDER : MC_READ_SENDER};
+        sp[n++] = (MailSpan){pos, end, unread ? MC_UNREAD_SENDER : MC_READ_SENDER};
         pos = end;
         if (pos < len && raw[pos] == ' ')
             pos++;
@@ -578,8 +554,7 @@ static int parse_list_spans(const char *raw, int len, MailSpan *sp, int max) {
         }
     }
     if (last_paren > pos && n < max) {
-        sp[n++] = (MailSpan){pos, last_paren,
-                             unread ? MC_UNREAD_SUBJECT : MC_READ_SUBJECT};
+        sp[n++] = (MailSpan){pos, last_paren, unread ? MC_UNREAD_SUBJECT : MC_READ_SUBJECT};
         pos = last_paren;
     }
 
@@ -604,16 +579,12 @@ static void mail_list_render_hook(const HookRenderEvent *e) {
         MailSpan ms[16];
         int n = parse_list_spans(raw, len, ms, 16);
         for (int i = 0; i < n; i++)
-            attrspan_push(e->spans, row, ms[i].s, ms[i].e, ms[i].sgr,
-                          MAIL_PRIO);
+            attrspan_push(e->spans, row, ms[i].s, ms[i].e, ms[i].sgr, MAIL_PRIO);
     }
 }
 
 /* Known RFC 2822 header names we want to colour. */
-static const char *const MAIL_HEADERS[] = {
-    "From:",        "To:",         "Cc:",       "Bcc:",
-    "Subject:",     "Date:",       "Reply-To:", "Message-Id:",
-    "In-Reply-To:", "References:", NULL};
+static const char *const MAIL_HEADERS[] = {"From:", "To:", "Cc:", "Bcc:", "Subject:", "Date:", "Reply-To:", "Message-Id:", "In-Reply-To:", "References:", NULL};
 
 /* Build colour spans for one mail-message row. */
 static int parse_msg_spans(const char *raw, int len, MailSpan *sp, int max) {
@@ -625,22 +596,18 @@ static int parse_msg_spans(const char *raw, int len, MailSpan *sp, int max) {
      * of "─" (U+2500, UTF-8 e2 94 80). Match the actual glyph, not
      * just any non-ASCII lead byte, so body text starting with
      * Cyrillic/emoji isn't painted as a divider. */
-    if (len >= 3 && (unsigned char)raw[0] == 0xE2 &&
-        (unsigned char)raw[1] == 0x94 && (unsigned char)raw[2] == 0x80) {
+    if (len >= 3 && (unsigned char)raw[0] == 0xE2 && (unsigned char)raw[1] == 0x94 && (unsigned char)raw[2] == 0x80) {
         if (n < max)
             sp[n++] = (MailSpan){0, len, MC_MSG_MARKER};
         return n;
     }
 
     /* Chat view message header: "● Sender — 18 May 2026 10:14". */
-    if (len >= 4 && (unsigned char)raw[0] == 0xE2 &&
-        (unsigned char)raw[1] == 0x97 && (unsigned char)raw[2] == 0x8F &&
-        raw[3] == ' ') {
+    if (len >= 4 && (unsigned char)raw[0] == 0xE2 && (unsigned char)raw[1] == 0x97 && (unsigned char)raw[2] == 0x8F && raw[3] == ' ') {
         int who_end = len;
         for (int i = 4; i + 4 < len; i++) {
-            if (raw[i] == ' ' && (unsigned char)raw[i + 1] == 0xE2 &&
-                (unsigned char)raw[i + 2] == 0x80 &&
-                (unsigned char)raw[i + 3] == 0x94 && raw[i + 4] == ' ') {
+            if (raw[i] == ' ' && (unsigned char)raw[i + 1] == 0xE2 && (unsigned char)raw[i + 2] == 0x80 && (unsigned char)raw[i + 3] == 0x94 &&
+                raw[i + 4] == ' ') {
                 who_end = i;
                 break;
             }
@@ -673,8 +640,7 @@ static int parse_msg_spans(const char *raw, int len, MailSpan *sp, int max) {
     /* RFC 2822 header lines */
     for (int i = 0; MAIL_HEADERS[i]; i++) {
         size_t hlen = strlen(MAIL_HEADERS[i]);
-        if ((size_t)len > hlen &&
-            strncasecmp(raw, MAIL_HEADERS[i], hlen) == 0) {
+        if ((size_t)len > hlen && strncasecmp(raw, MAIL_HEADERS[i], hlen) == 0) {
             if (n + 1 < max) {
                 sp[n++] = (MailSpan){0, (int)hlen, MC_MSG_HDR_KEY};
                 sp[n++] = (MailSpan){(int)hlen, len, MC_MSG_HDR_VAL};
@@ -715,8 +681,7 @@ static void mail_msg_render_hook(const HookRenderEvent *e) {
         MailSpan ms[8];
         int n = parse_msg_spans(raw, len, ms, 8);
         for (int i = 0; i < n; i++)
-            attrspan_push(e->spans, row, ms[i].s, ms[i].e, ms[i].sgr,
-                          MAIL_PRIO);
+            attrspan_push(e->spans, row, ms[i].s, ms[i].e, ms[i].sgr, MAIL_PRIO);
     }
 }
 
@@ -778,11 +743,7 @@ void mail_open_list(void) {
 
     /* Highlighting comes from mail_list_render_hook registered in
      * mail_plugin_init; the filetype is the dispatch filter. */
-    BufSpecial spec = {.name = MAIL_LIST_BUF,
-                       .title = "Mail",
-                       .filetype = "mail",
-                       .readonly = 1,
-                       .as_filename = 1};
+    BufSpecial spec = {.name = MAIL_LIST_BUF, .title = "Mail", .filetype = "mail", .readonly = 1, .as_filename = 1};
     int idx = buf_special_get(&spec, NULL);
     if (idx < 0) {
         ed_set_status_message("mail: failed to open buffer");
@@ -796,9 +757,7 @@ void mail_open_list(void) {
         buf_special_addf(buf, "(no messages)");
     } else {
         for (int i = 0; i < n; i++)
-            buf_special_addf(buf, "%s%s",
-                             mail_entries[i].is_unread ? "U " : "  ",
-                             mail_entries[i].display);
+            buf_special_addf(buf, "%s%s", mail_entries[i].is_unread ? "U " : "  ", mail_entries[i].display);
     }
     buf_special_show(idx);
 
@@ -808,17 +767,12 @@ void mail_open_list(void) {
             unread++;
 
     if (n == 0 && mailbox_query[0] && !q_is_wild(base_query)) {
-        ed_set_status_message(
-            "mail: 0 threads in %s — base query [%s] may be filtering them out "
-            "(try :mail-query *)",
-            mailbox_query, base_query);
+        ed_set_status_message("mail: 0 threads in %s — base query [%s] may be filtering them out "
+                              "(try :mail-query *)",
+                              mailbox_query, base_query);
     } else {
-        ed_set_status_message(
-            "mail: %d threads (%d unread, %d read)  [%s]%s%s%s%s", n, unread,
-            n - unread, base_query, mailbox_query[0] ? "  mbox=" : "",
-            mailbox_query[0] ? mailbox_query : "",
-            filter_query[0] ? "  filter=" : "",
-            filter_query[0] ? filter_query : "");
+        ed_set_status_message("mail: %d threads (%d unread, %d read)  [%s]%s%s%s%s", n, unread, n - unread, base_query, mailbox_query[0] ? "  mbox=" : "",
+                              mailbox_query[0] ? mailbox_query : "", filter_query[0] ? "  filter=" : "", filter_query[0] ? filter_query : "");
     }
 }
 
@@ -851,8 +805,7 @@ static void mark_thread_read(int row) {
     int lidx = buf_find_by_filename(MAIL_LIST_BUF);
     if (lidx >= 0) {
         Buffer *lb = &E.buffers[lidx];
-        if (row < lb->num_rows && lb->rows[row].chars.len >= 1 &&
-            lb->rows[row].chars.data[0] == 'U') {
+        if (row < lb->num_rows && lb->rows[row].chars.len >= 1 && lb->rows[row].chars.data[0] == 'U') {
             lb->rows[row].chars.data[0] = ' ';
             buf_row_update(&lb->rows[row]);
         }
@@ -866,8 +819,7 @@ static void render_thread(Buffer *tbuf, const char *tid, const char *title) {
     char tidq[512];
     shell_escape_single(tid, tidq, sizeof(tidq));
     char cmd[600];
-    snprintf(cmd, sizeof(cmd),
-             "hml show --format=text --include-html -- %s 2>/dev/null", tidq);
+    snprintf(cmd, sizeof(cmd), "hml show --format=text --include-html -- %s 2>/dev/null", tidq);
 
     char **lines = NULL;
     int count = 0;
@@ -954,8 +906,7 @@ static void open_thread_tid(const char *tid, const char *title) {
     if (existing >= 0) {
         buf_switch(existing);
         Buffer *tbuf = &E.buffers[existing];
-        if (strcmp(rendered_tid, tid) != 0 || rendered_chat != chat_view ||
-            rendered_headers != headers_shown()) {
+        if (strcmp(rendered_tid, tid) != 0 || rendered_chat != chat_view || rendered_headers != headers_shown()) {
             render_thread(tbuf, tid, title);
             thread_cursor_home(tbuf);
         }
@@ -965,10 +916,7 @@ static void open_thread_tid(const char *tid, const char *title) {
 
     /* Highlighting via mail_msg_render_hook (registered in
      * mail_plugin_init, filtered on filetype). */
-    BufSpecial spec = {.name = bufname,
-                       .filetype = "mail-message",
-                       .readonly = 1,
-                       .as_filename = 1};
+    BufSpecial spec = {.name = bufname, .filetype = "mail-message", .readonly = 1, .as_filename = 1};
     int idx = buf_special_get(&spec, NULL);
     if (idx < 0) {
         ed_set_status_message("mail: failed to open thread buffer");
@@ -988,8 +936,7 @@ static void open_thread_tid(const char *tid, const char *title) {
  * thread someone replies to while it is open. */
 void mail_thread_refresh(void) {
     Buffer *buf = buf_cur();
-    if (!buf || !buf->filetype || strcmp(buf->filetype, "mail-message") != 0 ||
-        !buf->filename || strncmp(buf->filename, "mail://", 7) != 0)
+    if (!buf || !buf->filetype || strcmp(buf->filetype, "mail-message") != 0 || !buf->filename || strncmp(buf->filename, "mail://", 7) != 0)
         return;
     Window *win = window_cur();
     int y = win ? win->cursor.y : 0;
@@ -1013,8 +960,7 @@ void mail_chat_view(const char *args) {
     chat_view = on;
 
     Buffer *buf = buf_cur();
-    if (buf && buf->filetype && strcmp(buf->filetype, "mail-message") == 0 &&
-        buf->filename && strncmp(buf->filename, "mail://", 7) == 0) {
+    if (buf && buf->filetype && strcmp(buf->filetype, "mail-message") == 0 && buf->filename && strncmp(buf->filename, "mail://", 7) == 0) {
         const char *tid = buf->filename + 7;
         if (rendered_chat != chat_view || strcmp(rendered_tid, tid) != 0) {
             render_thread(buf, tid, NULL);
@@ -1035,17 +981,14 @@ void mail_headers_view(const char *args) {
         chat_view = 0;
 
     Buffer *buf = buf_cur();
-    if (buf && buf->filetype && strcmp(buf->filetype, "mail-message") == 0 &&
-        buf->filename && strncmp(buf->filename, "mail://", 7) == 0) {
+    if (buf && buf->filetype && strcmp(buf->filetype, "mail-message") == 0 && buf->filename && strncmp(buf->filename, "mail://", 7) == 0) {
         const char *tid = buf->filename + 7;
-        if (rendered_headers != headers_shown() || rendered_chat != chat_view ||
-            strcmp(rendered_tid, tid) != 0) {
+        if (rendered_headers != headers_shown() || rendered_chat != chat_view || strcmp(rendered_tid, tid) != 0) {
             render_thread(buf, tid, NULL);
             thread_cursor_home(buf);
         }
     }
-    ed_set_status_message("mail: %s", on ? "full view, every header"
-                                         : "full view, the usual headers");
+    ed_set_status_message("mail: %s", on ? "full view, every header" : "full view, the usual headers");
 }
 
 static void open_thread_row(int row) {
@@ -1093,8 +1036,7 @@ void mail_handle_enter(void) {
 
     /* Record current position so <C-o> returns to the mail list. */
     if (buf->filename)
-        jump_list_add(&E.jump_list, buf->filename, win->cursor.x,
-                      win->cursor.y);
+        jump_list_add(&E.jump_list, buf->filename, win->cursor.x, win->cursor.y);
 
     /* Persist the mail-list cursor onto the buffer so closing the thread
      * buffer (which restores from buf->cursor) returns us to this row. */
@@ -1170,9 +1112,7 @@ void mail_prev_message(void) {
 /* ------------------------------------------------------------------ */
 
 static int tag_char_ok(char c) {
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-           (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.' ||
-           c == '/' || c == ':';
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.' || c == '/' || c == ':';
 }
 
 /* Normalize a whitespace-separated tag list into "+a -b +c" form.
@@ -1260,8 +1200,7 @@ void mail_apply_tags(const char *args) {
 
     int row_start = win->cursor.y;
     int row_end = win->cursor.y;
-    if (win->sel.type == SEL_VISUAL || win->sel.type == SEL_VISUAL_LINE ||
-        win->sel.type == SEL_VISUAL_BLOCK) {
+    if (win->sel.type == SEL_VISUAL || win->sel.type == SEL_VISUAL_LINE || win->sel.type == SEL_VISUAL_BLOCK) {
         int ay = win->sel.anchor_y;
         int cy = win->cursor.y;
         row_start = ay < cy ? ay : cy;
@@ -1317,17 +1256,14 @@ void mail_apply_tags(const char *args) {
         return;
     }
 
-    int was_visual = win->sel.type == SEL_VISUAL ||
-                     win->sel.type == SEL_VISUAL_LINE ||
-                     win->sel.type == SEL_VISUAL_BLOCK;
+    int was_visual = win->sel.type == SEL_VISUAL || win->sel.type == SEL_VISUAL_LINE || win->sel.type == SEL_VISUAL_BLOCK;
 
     mail_refresh_keep_cursor();
 
     if (was_visual)
         ed_set_mode(MODE_NORMAL);
 
-    ed_set_status_message("mail-tag: %s applied to %d thread%s", tag_args,
-                          applied, applied == 1 ? "" : "s");
+    ed_set_status_message("mail-tag: %s applied to %d thread%s", tag_args, applied, applied == 1 ? "" : "s");
 }
 
 void mail_apply_tags_query(const char *args) {
@@ -1355,8 +1291,7 @@ void mail_apply_tags_query(const char *args) {
     }
 
     mail_refresh_keep_cursor();
-    ed_set_status_message("mail-tag: %s applied to all (%s)", tag_args,
-                          full_query);
+    ed_set_status_message("mail-tag: %s applied to all (%s)", tag_args, full_query);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1401,9 +1336,7 @@ static void mailbox_render_hook(const HookRenderEvent *ev) {
             continue;
 
         int indented = (len >= 2 && raw[0] == ' ' && raw[1] == ' ');
-        MailboxKind kind = (row < arrlen(mailbox_entries))
-                               ? mailbox_entries[row].kind
-                               : MBE_MAILBOX;
+        MailboxKind kind = (row < arrlen(mailbox_entries)) ? mailbox_entries[row].kind : MBE_MAILBOX;
 
         int active = 0;
         if (row < arrlen(mailbox_entries)) {
@@ -1441,11 +1374,7 @@ void mail_open_mailboxes(void) {
 
     /* Highlighting via mailbox_render_hook (registered in
      * mail_plugin_init, filtered on filetype). */
-    BufSpecial spec = {.name = MAIL_MBOX_BUF,
-                       .title = "Mailboxes",
-                       .filetype = "mail-mailboxes",
-                       .readonly = 1,
-                       .as_filename = 1};
+    BufSpecial spec = {.name = MAIL_MBOX_BUF, .title = "Mailboxes", .filetype = "mail-mailboxes", .readonly = 1, .as_filename = 1};
     int idx = buf_special_get(&spec, NULL);
     if (idx < 0) {
         ed_set_status_message("mail: failed to open mailbox buffer");
@@ -1463,8 +1392,7 @@ void mail_open_mailboxes(void) {
             buf_special_addf(buf, "%s", e->display);
             if (e->kind == MBE_MAILBOX && strcmp(e->query, mailbox_query) == 0)
                 active_row = (int)i;
-            else if ((e->kind == MBE_VIEW || e->kind == MBE_TAG) &&
-                     strcmp(e->query, base_query) == 0)
+            else if ((e->kind == MBE_VIEW || e->kind == MBE_TAG) && strcmp(e->query, base_query) == 0)
                 active_row = (int)i;
         }
     }
@@ -1473,8 +1401,7 @@ void mail_open_mailboxes(void) {
     if (win)
         win->cursor.y = active_row;
 
-    ed_set_status_message("mailboxes: %d entries  (root: %s)",
-                          (int)arrlen(mailbox_entries), resolve_mail_dir());
+    ed_set_status_message("mailboxes: %d entries  (root: %s)", (int)arrlen(mailbox_entries), resolve_mail_dir());
 }
 
 void mail_open_tags(void) {
@@ -1485,8 +1412,7 @@ void mail_open_tags(void) {
     /* Keep the cursor if it already sits on the active tag; otherwise
      * land on the first tag row. */
     int cur = win->cursor.y;
-    if (cur >= 0 && cur < arrlen(mailbox_entries) &&
-        mailbox_entries[cur].kind == MBE_TAG)
+    if (cur >= 0 && cur < arrlen(mailbox_entries) && mailbox_entries[cur].kind == MBE_TAG)
         return;
     int ntags = 0;
     for (ptrdiff_t i = 0; i < arrlen(mailbox_entries); i++) {
@@ -1498,8 +1424,7 @@ void mail_open_tags(void) {
     if (ntags == 0)
         ed_set_status_message("mail-tags: no tags in the hml index");
     else
-        ed_set_status_message("mail-tags: %d tags  (<CR> selects, q closes)",
-                              ntags);
+        ed_set_status_message("mail-tags: %d tags  (<CR> selects, q closes)", ntags);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1512,8 +1437,7 @@ static void sanitize_name(const char *in, char *out, size_t cap) {
     size_t n = 0;
     for (const char *p = in; *p && n + 1 < cap; p++) {
         unsigned char c = (unsigned char)*p;
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-            (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_')
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_')
             out[n++] = (char)c;
         else
             out[n++] = '_';
@@ -1528,8 +1452,7 @@ static void sanitize_name(const char *in, char *out, size_t cap) {
  * Returns 0 on success, non-zero on failure. */
 static int extract_attachment(const MailAttachInfo *a, const char *dest_dir) {
     char safe[256];
-    sanitize_name(a->filename[0] ? a->filename : "attachment", safe,
-                  sizeof(safe));
+    sanitize_name(a->filename[0] ? a->filename : "attachment", safe, sizeof(safe));
 
     char path[1024];
     if (dest_dir) {
@@ -1552,9 +1475,7 @@ static int extract_attachment(const MailAttachInfo *a, const char *dest_dir) {
     shell_escape_single(path, pq, sizeof(pq));
 
     char cmd[3072];
-    snprintf(cmd, sizeof(cmd),
-             "hml show --part=%d --format=raw -- %s > %s 2>/dev/null",
-             a->part_id, qq, pq);
+    snprintf(cmd, sizeof(cmd), "hml show --part=%d --format=raw -- %s > %s 2>/dev/null", a->part_id, qq, pq);
     int rc = term_cmd_system(cmd);
     if (rc != 0)
         return rc;
@@ -1582,8 +1503,7 @@ void mail_open_html(void) {
     static int html_seq = 0;
     static char last_path[512];
     static char html_dir[256];
-    if (!html_dir[0] &&
-        fs_temp_dir("hed-mail-html", html_dir, sizeof(html_dir)) != ED_OK) {
+    if (!html_dir[0] && fs_temp_dir("hed-mail-html", html_dir, sizeof(html_dir)) != ED_OK) {
         ed_set_status_message("mail-open-html: temp dir failed");
         return;
     }
@@ -1691,9 +1611,7 @@ const MailMsgSpan *mail_msg_newest_other(void) {
     return NULL;
 }
 
-int mail_msg_number(int idx, int count) {
-    return rendered_chat ? idx + 1 : count - idx;
-}
+int mail_msg_number(int idx, int count) { return rendered_chat ? idx + 1 : count - idx; }
 
 char **mail_extract_attachments_to_tmp(const MailMsgSpan *m) {
     Buffer *buf = buf_cur();
@@ -1718,9 +1636,7 @@ char **mail_extract_attachments_to_tmp(const MailMsgSpan *m) {
         if (extract_attachment(&attachments[i], dir) != 0)
             continue;
         char safe[256];
-        sanitize_name(attachments[i].filename[0] ? attachments[i].filename
-                                                 : "attachment",
-                      safe, sizeof(safe));
+        sanitize_name(attachments[i].filename[0] ? attachments[i].filename : "attachment", safe, sizeof(safe));
         char path[1024];
         snprintf(path, sizeof(path), "%s/%s", dir, safe);
         char *dup = strdup(path);
@@ -1741,8 +1657,7 @@ char *mail_extract_raw_to_tmp(const MailMsgSpan *m, const char *subject) {
     /* "<subject>.eml", sanitized like attachment names; the Fwd:
      * prefix is the compose's, not the file's. */
     char safe[200];
-    sanitize_name(subject && *subject ? subject : "message", safe,
-                  sizeof(safe));
+    sanitize_name(subject && *subject ? subject : "message", safe, sizeof(safe));
     char path[1024];
     snprintf(path, sizeof(path), "%s/%s.eml", dir, safe);
 
@@ -1753,8 +1668,7 @@ char *mail_extract_raw_to_tmp(const MailMsgSpan *m, const char *subject) {
     char pq[1280];
     shell_escape_single(path, pq, sizeof(pq));
     char cmd[3072];
-    snprintf(cmd, sizeof(cmd), "hml show --format=raw -- %s > %s 2>/dev/null",
-             qq, pq);
+    snprintf(cmd, sizeof(cmd), "hml show --format=raw -- %s > %s 2>/dev/null", qq, pq);
     if (term_cmd_system(cmd) != 0) {
         fs_unlink(path);
         return NULL;
@@ -1764,8 +1678,7 @@ char *mail_extract_raw_to_tmp(const MailMsgSpan *m, const char *subject) {
 
 /* Run the picked attachments through extract_attachment. Reports
  * aggregate status to the status line. */
-static void act_on_attachments(const MailAttachInfo **picks, int n,
-                               const char *dest_dir) {
+static void act_on_attachments(const MailAttachInfo **picks, int n, const char *dest_dir) {
     int ok = 0, fail = 0;
     for (int i = 0; i < n; i++) {
         if (extract_attachment(picks[i], dest_dir) == 0)
@@ -1777,8 +1690,7 @@ static void act_on_attachments(const MailAttachInfo **picks, int n,
         if (fail == 0)
             ed_set_status_message("mail-attach: saved %d to %s", ok, dest_dir);
         else
-            ed_set_status_message("mail-attach: saved %d, %d failed (dir %s)",
-                                  ok, fail, dest_dir);
+            ed_set_status_message("mail-attach: saved %d, %d failed (dir %s)", ok, fail, dest_dir);
     } else if (fail > 0) {
         ed_set_status_message("mail-attach: opened %d, %d failed", ok, fail);
     }
@@ -1801,7 +1713,7 @@ void mail_attach_action(int att_no, const char *dest_dir) {
      * default, the whole thread when asked for or when that message
      * has none. Numbers stay thread-wide either way. */
     int lo = 0, hi = n_att;
-    if (att_no == MAIL_ATT_CURSOR) {
+    if (att_no == MAIL_ATT_CURSOR || att_no == MAIL_ATT_EVERY) {
         const MailMsgSpan *m = mail_cursor_msg(NULL, NULL);
         if (m && m->attach_count > 0) {
             lo = m->attach_start;
@@ -1826,8 +1738,7 @@ void mail_attach_action(int att_no, const char *dest_dir) {
         while (L > 1 && resolved_dir[L - 1] == '/')
             resolved_dir[--L] = '\0';
         if (fs_mkdir_p(resolved_dir) != ED_OK) {
-            ed_set_status_message("mail-attach: cannot create dir %s",
-                                  resolved_dir);
+            ed_set_status_message("mail-attach: cannot create dir %s", resolved_dir);
             free(resolved_dir);
             return;
         }
@@ -1839,8 +1750,7 @@ void mail_attach_action(int att_no, const char *dest_dir) {
      * messages reuse the same part id. */
     if (att_no >= 0) {
         if (att_no < 1 || att_no > n_att) {
-            ed_set_status_message("mail-attach: no attachment %d (1..%d)",
-                                  att_no, n_att);
+            ed_set_status_message("mail-attach: no attachment %d (1..%d)", att_no, n_att);
             free(resolved_dir);
             return;
         }
@@ -1859,6 +1769,21 @@ void mail_attach_action(int att_no, const char *dest_dir) {
         return;
     }
 
+    /* Every candidate, no picker. */
+    if (att_no == MAIL_ATT_EVERY) {
+        const MailAttachInfo **all = malloc(sizeof(MailAttachInfo *) * (size_t)n_cand);
+        if (!all) {
+            ed_set_status_message("mail-attach: out of memory");
+        } else {
+            for (int i = 0; i < n_cand; i++)
+                all[i] = &attachments[lo + i];
+            act_on_attachments(all, n_cand, resolved_dir);
+        }
+        free(all);
+        free(resolved_dir);
+        return;
+    }
+
     /* Multiple attachments: fzf with multi=1. Tab toggles, <C-a>
      * select-all. Items are "[<number>] <filename>". */
     const char **items = malloc(sizeof(char *) * (size_t)n_cand);
@@ -1872,9 +1797,7 @@ void mail_attach_action(int att_no, const char *dest_dir) {
     }
     for (int i = 0; i < n_cand; i++) {
         char tmp[320];
-        snprintf(tmp, sizeof(tmp), "[%d] %s", lo + i + 1,
-                 attachments[lo + i].filename[0] ? attachments[lo + i].filename
-                                                 : "(unnamed)");
+        snprintf(tmp, sizeof(tmp), "[%d] %s", lo + i + 1, attachments[lo + i].filename[0] ? attachments[lo + i].filename : "(unnamed)");
         labels[i] = strdup(tmp);
         items[i] = labels[i];
     }
@@ -1893,8 +1816,7 @@ void mail_attach_action(int att_no, const char *dest_dir) {
         return;
     }
 
-    const MailAttachInfo **picks =
-        malloc(sizeof(MailAttachInfo *) * (size_t)cnt);
+    const MailAttachInfo **picks = malloc(sizeof(MailAttachInfo *) * (size_t)cnt);
     if (!picks) {
         picker_list_free(sel, cnt);
         free(resolved_dir);
@@ -1958,12 +1880,9 @@ void mail_handle_mailbox_enter(void) {
 
 void mail_register_render_hooks(void) {
     hook_register_render(HOOK_RENDER_PRE, -1, "mail", mail_list_render_hook);
-    hook_register_render(HOOK_RENDER_PRE, -1, "mail-message",
-                         mail_msg_render_hook);
+    hook_register_render(HOOK_RENDER_PRE, -1, "mail-message", mail_msg_render_hook);
     /* Same shape as mail-message — composing a reply or new message
      * gets the header/quote coloring while editing. */
-    hook_register_render(HOOK_RENDER_PRE, -1, "mail-compose",
-                         mail_msg_render_hook);
-    hook_register_render(HOOK_RENDER_PRE, -1, "mail-mailboxes",
-                         mailbox_render_hook);
+    hook_register_render(HOOK_RENDER_PRE, -1, "mail-compose", mail_msg_render_hook);
+    hook_register_render(HOOK_RENDER_PRE, -1, "mail-mailboxes", mailbox_render_hook);
 }
